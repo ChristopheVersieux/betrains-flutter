@@ -15,6 +15,7 @@ import '../../widgets/alerts_dialog.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/favorite_button.dart';
 import '../../widgets/platform_chip.dart';
+import '../../widgets/segmented_tile.dart';
 import '../../widgets/train_unit_image.dart';
 import '../chat/chat_screen.dart';
 import '../station_board/station_board_screen.dart';
@@ -103,56 +104,102 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
         ? vehicle!.id
         : widget.vehicleId;
 
+    final hasMap = vehicle != null && _hasMapPoints(vehicle.stops);
     final trainTab = RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          if (_loading && vehicle == null)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
+      child: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: hasMap ? 240 : null,
+            foregroundColor: hasMap ? Colors.white : null,
+            actions: [
+              FavoriteButton(item: FavoriteItem.train(favoriteId)),
+            ],
+            flexibleSpace: hasMap
+                ? FlexibleSpaceBar(
+                    title: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    background: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _RouteMapCard(stops: vehicle.stops, hero: true),
+                        const IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0x99000000),
+                                  Color(0x11000000),
+                                  Color(0xCC000000),
+                                ],
+                                stops: [0.0, 0.45, 1.0],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
+            title: hasMap ? null : Text(title),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            sliver: SliverList.list(
+              children: [
+                if (_loading && vehicle == null)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                if (_error != null) ErrorCard(error: _error!, onRetry: _load),
+                if (vehicle != null) ...[
+                  if (vehicle.alerts.isNotEmpty) ...[
+                    _AlertsCard(alerts: vehicle.alerts),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_composition != null) ...[
+                    _CompositionStrip(composition: _composition!),
+                    const SizedBox(height: 12),
+                  ],
+                  for (var i = 0; i < vehicle.stops.length; i++)
+                    _StopTimelineTile(
+                      stop: vehicle.stops[i],
+                      position: SegmentPosition.of(i, vehicle.stops.length),
+                      isFirst: i == 0,
+                      isLast: i == vehicle.stops.length - 1,
+                      onTap: () => StationBoardScreen.open(
+                        context,
+                        stationId: vehicle.stops[i].stationInfo?.id,
+                        stationName: vehicle.stops[i].station,
+                        dateTime: vehicle.stops[i].time,
+                      ),
+                    ),
+                ],
+              ],
             ),
-          if (_error != null) ErrorCard(error: _error!, onRetry: _load),
-          if (vehicle != null) ...[
-            if (vehicle.alerts.isNotEmpty) ...[
-              _AlertsCard(alerts: vehicle.alerts),
-              const SizedBox(height: 12),
-            ],
-            if (_hasMapPoints(vehicle.stops)) ...[
-              _RouteMapCard(stops: vehicle.stops),
-              const SizedBox(height: 12),
-            ],
-            if (_composition != null) ...[
-              _CompositionStrip(composition: _composition!),
-              const SizedBox(height: 12),
-            ],
-            for (var i = 0; i < vehicle.stops.length; i++)
-              _StopTimelineTile(
-                stop: vehicle.stops[i],
-                isFirst: i == 0,
-                isLast: i == vehicle.stops.length - 1,
-                onTap: () => StationBoardScreen.open(
-                  context,
-                  stationId: vehicle.stops[i].stationInfo?.id,
-                  stationName: vehicle.stops[i].station,
-                  dateTime: vehicle.stops[i].time,
-                ),
-              ),
-          ],
+          ),
         ],
       ),
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: _tabIndex == 1 ? null : Text(title),
-        actions: [
-          if (_tabIndex == 1 && _chatKey.currentState != null)
-            _chatKey.currentState!.buildProfileButton(),
-          FavoriteButton(item: FavoriteItem.train(favoriteId)),
-        ],
-      ),
+      appBar: _tabIndex == 0
+          ? null
+          : AppBar(
+              title: _tabIndex == 1 ? null : Text(title),
+              actions: [
+                if (_tabIndex == 1 && _chatKey.currentState != null)
+                  _chatKey.currentState!.buildProfileButton(),
+                FavoriteButton(item: FavoriteItem.train(favoriteId)),
+              ],
+            ),
       body: IndexedStack(
         index: _tabIndex,
         children: [
@@ -582,12 +629,14 @@ class _CompositionStrip extends StatelessWidget {
 class _StopTimelineTile extends StatelessWidget {
   const _StopTimelineTile({
     required this.stop,
+    required this.position,
     required this.isFirst,
     required this.isLast,
     required this.onTap,
   });
 
   final VehicleStop stop;
+  final SegmentPosition position;
   final bool isFirst;
   final bool isLast;
   final VoidCallback onTap;
@@ -597,11 +646,11 @@ class _StopTimelineTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final passed = stop.left;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
+    return SegmentedTile(
+      position: position,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
             SizedBox(
@@ -716,9 +765,10 @@ bool _hasMapPoints(List<VehicleStop> stops) {
 }
 
 class _RouteMapCard extends StatelessWidget {
-  const _RouteMapCard({required this.stops});
+  const _RouteMapCard({required this.stops, this.hero = false});
 
   final List<VehicleStop> stops;
+  final bool hero;
 
   static const _minimalLightStyle = '''[
     {"featureType": "poi", "stylers": [{"visibility": "off"}]},
@@ -792,74 +842,72 @@ class _RouteMapCard extends StatelessWidget {
         ? mapped[lastLeftIndex].$2
         : (mapped.isNotEmpty ? mapped.first.$2 : null);
 
+    final map = IgnorePointer(
+      child: GoogleMap(
+        initialCameraPosition: CameraPosition(target: center, zoom: 9),
+        style: isDark ? _minimalDarkStyle : _minimalLightStyle,
+        scrollGesturesEnabled: false,
+        zoomGesturesEnabled: false,
+        tiltGesturesEnabled: false,
+        rotateGesturesEnabled: false,
+        zoomControlsEnabled: false,
+        myLocationButtonEnabled: false,
+        mapToolbarEnabled: false,
+        compassEnabled: false,
+        onMapCreated: (controller) async {
+          if (points.length >= 2) {
+            await Future<void>.delayed(const Duration(milliseconds: 120));
+            try {
+              await controller.moveCamera(
+                CameraUpdate.newLatLngBounds(bounds, 36),
+              );
+            } catch (_) {}
+          }
+        },
+        polylines: {
+          if (passedPoints.length >= 2)
+            Polyline(
+              polylineId: const PolylineId('passed'),
+              points: passedPoints,
+              width: 4,
+              color: scheme.outline.withValues(alpha: 0.7),
+            ),
+          if (upcomingPoints.length >= 2)
+            Polyline(
+              polylineId: const PolylineId('upcoming'),
+              points: upcomingPoints,
+              width: 5,
+              color: scheme.primary,
+            ),
+        },
+        circles: {
+          for (var i = 0; i < mapped.length; i++)
+            Circle(
+              circleId: CircleId('stop_$i'),
+              center: mapped[i].$2,
+              radius: (i == 0 || i == mapped.length - 1) ? 1100 : 550,
+              fillColor: mapped[i].$1.left ? scheme.outline : scheme.primary,
+              strokeColor: Colors.white,
+              strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
+            ),
+        },
+        markers: {
+          if (trainPosition != null)
+            Marker(
+              markerId: const MarkerId('train_position'),
+              position: trainPosition,
+              icon: BitmapDescriptor.defaultMarkerWithHue(
+                BitmapDescriptor.hueAzure,
+              ),
+            ),
+        },
+      ),
+    );
+
+    if (hero) return map;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 185,
-        child: IgnorePointer(
-          child: GoogleMap(
-            initialCameraPosition: CameraPosition(target: center, zoom: 9),
-            style: isDark ? _minimalDarkStyle : _minimalLightStyle,
-            scrollGesturesEnabled: false,
-            zoomGesturesEnabled: false,
-            tiltGesturesEnabled: false,
-            rotateGesturesEnabled: false,
-            zoomControlsEnabled: false,
-            myLocationButtonEnabled: false,
-            mapToolbarEnabled: false,
-            compassEnabled: false,
-            onMapCreated: (controller) async {
-              if (points.length >= 2) {
-                await Future<void>.delayed(const Duration(milliseconds: 120));
-                try {
-                  await controller.moveCamera(
-                    CameraUpdate.newLatLngBounds(bounds, 36),
-                  );
-                } catch (_) {}
-              }
-            },
-            polylines: {
-              if (passedPoints.length >= 2)
-                Polyline(
-                  polylineId: const PolylineId('passed'),
-                  points: passedPoints,
-                  width: 4,
-                  color: scheme.outline.withValues(alpha: 0.7),
-                ),
-              if (upcomingPoints.length >= 2)
-                Polyline(
-                  polylineId: const PolylineId('upcoming'),
-                  points: upcomingPoints,
-                  width: 5,
-                  color: scheme.primary,
-                ),
-            },
-            circles: {
-              for (var i = 0; i < mapped.length; i++)
-                Circle(
-                  circleId: CircleId('stop_$i'),
-                  center: mapped[i].$2,
-                  radius: (i == 0 || i == mapped.length - 1) ? 1100 : 550,
-                  fillColor: mapped[i].$1.left
-                      ? scheme.outline
-                      : scheme.primary,
-                  strokeColor: Colors.white,
-                  strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
-                ),
-            },
-            markers: {
-              if (trainPosition != null)
-                Marker(
-                  markerId: const MarkerId('train_position'),
-                  position: trainPosition,
-                  icon: BitmapDescriptor.defaultMarkerWithHue(
-                    BitmapDescriptor.hueAzure,
-                  ),
-                ),
-            },
-          ),
-        ),
-      ),
+      child: SizedBox(height: 185, child: map),
     );
   }
 }
