@@ -135,7 +135,7 @@ class ChatScreenState extends State<ChatScreen> {
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
-        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+        _scrollController.jumpTo(0);
       }
     });
   }
@@ -390,11 +390,12 @@ class ChatScreenState extends State<ChatScreen> {
 
     return ListView.separated(
       controller: _scrollController,
+      reverse: true,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       itemCount: list.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
-        final msg = list[i];
+        final msg = list[list.length - 1 - i];
         final isMe =
             (_profile.email.isNotEmpty && msg.userId == _profile.email) ||
             (_profile.nickname != 'Anonymous' &&
