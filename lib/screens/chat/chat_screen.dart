@@ -123,7 +123,7 @@ class ChatScreenState extends State<ChatScreen> {
         _error = null;
       });
       widget.onMessageCountChanged?.call(list.length);
-      if (hadNone) _scrollToBottom();
+      if (hadNone) _scrollToTop();
     } catch (e) {
       if (!mounted) return;
       if (!silent) setState(() => _error = e);
@@ -132,7 +132,7 @@ class ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  void _scrollToBottom() {
+  void _scrollToTop() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.jumpTo(0);
@@ -155,7 +155,7 @@ class ChatScreenState extends State<ChatScreen> {
       );
       _controller.clear();
       await _load(silent: true);
-      _scrollToBottom();
+      _scrollToTop();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -390,7 +390,6 @@ class ChatScreenState extends State<ChatScreen> {
 
     return ListView.separated(
       controller: _scrollController,
-      reverse: true,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       itemCount: list.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
