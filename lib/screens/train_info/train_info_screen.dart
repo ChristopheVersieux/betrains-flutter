@@ -785,16 +785,17 @@ class _RouteMapCard extends StatelessWidget {
   ]''';
 
   static const _minimalDarkStyle = '''[
-    {"elementType": "geometry", "stylers": [{"color": "#1d2024"}]},
-    {"elementType": "labels.text.fill", "stylers": [{"color": "#c3c6cf"}]},
+    {"elementType": "geometry", "stylers": [{"color": "#191c20"}]},
+    {"elementType": "labels.text.fill", "stylers": [{"color": "#d0d4de"}]},
     {"elementType": "labels.text.stroke", "stylers": [{"color": "#111418"}]},
     {"featureType": "poi", "stylers": [{"visibility": "off"}]},
     {"featureType": "road", "elementType": "labels", "stylers": [{"visibility": "off"}]},
-    {"featureType": "road.local", "stylers": [{"visibility": "off"}]},
-    {"featureType": "road.highway", "elementType": "geometry", "stylers": [{"color": "#383d45"}]},
-    {"featureType": "road.arterial", "elementType": "geometry", "stylers": [{"color": "#2c3037"}]},
+    {"featureType": "road.local", "elementType": "geometry", "stylers": [{"color": "#2b3038"}]},
+    {"featureType": "road.arterial", "elementType": "geometry", "stylers": [{"color": "#4c5360"}]},
+    {"featureType": "road.highway", "elementType": "geometry", "stylers": [{"color": "#6b7485"}]},
+    {"featureType": "road.highway.controlled_access", "elementType": "geometry", "stylers": [{"color": "#7b8599"}]},
     {"featureType": "transit", "stylers": [{"visibility": "off"}]},
-    {"featureType": "water", "elementType": "geometry", "stylers": [{"color": "#111418"}]}
+    {"featureType": "water", "elementType": "geometry", "stylers": [{"color": "#0e1115"}]}
   ]''';
 
   @override
