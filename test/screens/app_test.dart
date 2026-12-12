@@ -179,7 +179,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(StationBoardScreen), findsOneWidget);
     expect(find.text('Mouscron'), findsWidgets);
-    expect(find.textContaining('Départs ·'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);
   });

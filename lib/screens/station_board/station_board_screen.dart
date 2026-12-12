@@ -116,6 +116,12 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
     await _load();
   }
 
+  Future<void> _shiftHours(int hours) async {
+    final base = _dateTime ?? DateTime.now();
+    _dateTime = base.add(Duration(hours: hours));
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -190,23 +196,13 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _dateTime == null
-                              ? l10n.stationDepartures
-                              : '${l10n.stationDepartures} · ${DateFormat('EEE d MMM HH:mm', locale).format(_dateTime!)}',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                      if (_loading)
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                    ],
+                  child: _StationTimeBar(
+                    dateTime: _dateTime ?? DateTime.now(),
+                    locale: locale,
+                    loading: _loading,
+                    onEarlier: _loading ? null : () => _shiftHours(-1),
+                    onLater: _loading ? null : () => _shiftHours(1),
+                    onPick: _loading ? null : _pickDateTime,
                   ),
                 ),
                 if (_error != null) ErrorCard(error: _error!, onRetry: _load),
@@ -280,6 +276,122 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
               child: const Icon(Icons.chat_bubble),
             ),
             label: 'Messages',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StationTimeBar extends StatelessWidget {
+  const _StationTimeBar({
+    required this.dateTime,
+    required this.locale,
+    required this.loading,
+    required this.onEarlier,
+    required this.onLater,
+    required this.onPick,
+  });
+
+  final DateTime dateTime;
+  final String locale;
+  final bool loading;
+  final VoidCallback? onEarlier;
+  final VoidCallback? onLater;
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final label = DateFormat('d MMM · HH:mm', locale).format(dateTime);
+
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(24),
+              right: Radius.circular(6),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onEarlier,
+              child: Tooltip(
+                message: l10n.plannerEarlier,
+                child: SizedBox(
+                  width: 52,
+                  height: 44,
+                  child: Icon(Icons.chevron_left, color: scheme.onSurface),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Material(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(6),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPick,
+              child: SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (loading)
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: scheme.onPrimaryContainer,
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.schedule,
+                          size: 18,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Material(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(6),
+              right: Radius.circular(24),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onLater,
+              child: Tooltip(
+                message: l10n.plannerLater,
+                child: SizedBox(
+                  width: 52,
+                  height: 44,
+                  child: Icon(Icons.chevron_right, color: scheme.onSurface),
+                ),
+              ),
+            ),
           ),
         ],
       ),
