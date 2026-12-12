@@ -194,7 +194,21 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
       appBar: _tabIndex == 0
           ? null
           : AppBar(
-              title: _tabIndex == 1 ? null : Text(title),
+              backgroundColor: _tabIndex == 1
+                  ? Theme.of(context).colorScheme.surfaceContainerLow
+                  : null,
+              scrolledUnderElevation: _tabIndex == 1 ? 0 : null,
+              title: _tabIndex == 1 ? Text(l10n.navMessages) : Text(title),
+              bottom: _tabIndex == 1
+                  ? PreferredSize(
+                      preferredSize: const Size.fromHeight(1),
+                      child: Divider(
+                        height: 1,
+                        thickness: 0.5,
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    )
+                  : null,
               actions: [
                 if (_tabIndex == 1 && _chatKey.currentState != null)
                   _chatKey.currentState!.buildProfileButton(),

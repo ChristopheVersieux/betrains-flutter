@@ -269,17 +269,51 @@ class ChatScreenState extends State<ChatScreen> {
 
   Widget buildProfileButton() => _buildProfileButton();
 
-  Widget _buildProfileButton() => TextButton.icon(
-    onPressed: _editProfile,
-    icon: _profile.photoUrl.isNotEmpty
-        ? _Avatar(
-            name: _profile.nickname,
-            photoUrl: _profile.photoUrl,
-            radius: 12,
-          )
-        : const Icon(Icons.person_outline, size: 18),
-    label: Text(_profile.nickname),
-  );
+  Widget _buildProfileButton() {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _editProfile,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Avatar(
+                  name: _profile.nickname,
+                  photoUrl: _profile.photoUrl,
+                  radius: 13,
+                ),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 130),
+                  child: Text(
+                    _profile.nickname,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.edit_outlined,
+                  size: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

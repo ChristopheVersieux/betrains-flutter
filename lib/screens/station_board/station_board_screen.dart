@@ -476,6 +476,18 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
       appBar: _tabIndex == 0
           ? null
           : AppBar(
+              backgroundColor:
+                  Theme.of(context).colorScheme.surfaceContainerLow,
+              scrolledUnderElevation: 0,
+              title: Text(l10n.navMessages),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(1),
+                child: Divider(
+                  height: 1,
+                  thickness: 0.5,
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
               actions: [
                 if (_chatKey.currentState != null)
                   _chatKey.currentState!.buildProfileButton(),
