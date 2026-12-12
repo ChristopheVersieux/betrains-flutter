@@ -45,6 +45,7 @@ class TrainInfoScreen extends StatefulWidget {
 }
 
 class _TrainInfoScreenState extends State<TrainInfoScreen> {
+  final _chatKey = GlobalKey<ChatScreenState>();
   VehicleResponse? _vehicle;
   TrainComposition? _composition;
   Object? _error;
@@ -147,6 +148,8 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          if (_tabIndex == 1 && _chatKey.currentState != null)
+            _chatKey.currentState!.buildProfileButton(),
           FavoriteButton(item: FavoriteItem.train(favoriteId)),
         ],
       ),
@@ -155,13 +158,18 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
         children: [
           trainTab,
           ChatScreen(
+            key: _chatKey,
             embedded: true,
+            showEmbeddedHeader: false,
             roomId: favoriteId.replaceFirst('BE.NMBS.', ''),
             roomTitle: title,
             onMessageCountChanged: (count) {
               if (mounted && _chatCount != count) {
                 setState(() => _chatCount = count);
               }
+            },
+            onProfileChanged: (_) {
+              if (mounted) setState(() {});
             },
           ),
           _TrainNotifTab(
@@ -180,10 +188,10 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
             selectedIndex: _tabIndex,
             onDestinationSelected: (i) => setState(() => _tabIndex = i),
             destinations: [
-              const NavigationDestination(
-                icon: Icon(Icons.train_outlined),
-                selectedIcon: Icon(Icons.train),
-                label: 'Train',
+              NavigationDestination(
+                icon: const Icon(Icons.train_outlined),
+                selectedIcon: const Icon(Icons.train),
+                label: title,
               ),
               NavigationDestination(
                 icon: Badge(

@@ -19,7 +19,9 @@ class ChatScreen extends StatefulWidget {
     this.roomTitle,
     this.service,
     this.embedded = false,
+    this.showEmbeddedHeader = true,
     this.onMessageCountChanged,
+    this.onProfileChanged,
   });
 
   /// Train id (`IC3834`) or station room (`station:008813003`). Null = global.
@@ -29,9 +31,11 @@ class ChatScreen extends StatefulWidget {
 
   /// When true, renders only the chat body (for embedding in a tab).
   final bool embedded;
+  final bool showEmbeddedHeader;
 
   /// Notifies the parent tab when the loaded message count changes.
   final ValueChanged<int>? onMessageCountChanged;
+  final ValueChanged<ChatProfile>? onProfileChanged;
 
   static Future<void> open(
     BuildContext context, {
@@ -44,10 +48,10 @@ class ChatScreen extends StatefulWidget {
   );
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  State<ChatScreen> createState() => ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class ChatScreenState extends State<ChatScreen> {
   late final ChatService _service = widget.service ?? ChatService();
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
@@ -98,6 +102,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _init() async {
     _profile = await _service.readProfile();
+    if (mounted) widget.onProfileChanged?.call(_profile);
     await _load();
   }
 
@@ -192,7 +197,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       icon: const Icon(Icons.logout),
                       onPressed: () async {
                         final updated = await _service.signOutGoogleAndroid();
-                        if (mounted) setState(() => _profile = updated);
+                        if (mounted) {
+                          setState(() => _profile = updated);
+                          widget.onProfileChanged?.call(updated);
+                        }
                         setDialogState(() {});
                       },
                     ),
@@ -205,6 +213,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             await _service.signInWithGoogleAndroid();
                         if (updated != null && mounted) {
                           setState(() => _profile = updated);
+                          widget.onProfileChanged?.call(updated);
                           editCtrl.text = updated.nickname == 'Anonymous'
                               ? ''
                               : updated.nickname;
@@ -242,7 +251,10 @@ class _ChatScreenState extends State<ChatScreen> {
               onPressed: () async {
                 await _service.writeNickname(editCtrl.text);
                 final updated = await _service.readProfile();
-                if (mounted) setState(() => _profile = updated);
+                if (mounted) {
+                  setState(() => _profile = updated);
+                  widget.onProfileChanged?.call(updated);
+                }
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
               child: const Text('Enregistrer'),
@@ -252,6 +264,8 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
     );
   }
+
+  Widget buildProfileButton() => _buildProfileButton();
 
   Widget _buildProfileButton() => TextButton.icon(
     onPressed: _editProfile,
@@ -274,7 +288,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final content = Column(
       children: [
-        if (widget.embedded)
+        if (widget.embedded && widget.showEmbeddedHeader)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
