@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import 'json_utils.dart';
 
 /// A message in the BeTrains community chat (Android: `bo.Message`).
@@ -34,6 +36,24 @@ class ChatMessage {
     final idx = entryDate.lastIndexOf(':');
     if (idx > 10) return entryDate.substring(11, idx);
     return entryDate;
+  }
+
+  /// Returns `HH:mm` for today's messages, or `dd MMM · HH:mm` (e.g. `03 Nov · 18:35`)
+  /// when the message is from another day.
+  String displayTimestamp({DateTime? now, String? locale}) {
+    final dt = DateTime.tryParse(entryDate.trim().replaceFirst(' ', 'T'));
+    if (dt == null) return shortTime;
+    final ref = now ?? DateTime.now();
+    if (dt.year == ref.year && dt.month == ref.month && dt.day == ref.day) {
+      return shortTime;
+    }
+    String dateLabel;
+    try {
+      dateLabel = DateFormat('dd MMM', locale).format(dt);
+    } catch (_) {
+      dateLabel = DateFormat('dd MMM').format(dt);
+    }
+    return shortTime.isEmpty ? dateLabel : '$dateLabel · $shortTime';
   }
 
   /// Extracts the first `.gif` URL from [userMessage] if any (Android parity).

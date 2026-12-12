@@ -491,7 +491,9 @@ class _MessageBubble extends StatelessWidget {
               if (message.shortTime.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Text(
-                  message.shortTime,
+                  message.displayTimestamp(
+                    locale: Localizations.localeOf(context).toLanguageTag(),
+                  ),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

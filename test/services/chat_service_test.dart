@@ -24,6 +24,14 @@ void main() {
     expect(msg.gifUrl, 'https://example.com/train.gif');
     expect(msg.textWithoutGif, 'Retard!');
     expect(msg.shortTime, '13:05');
+    expect(
+      msg.displayTimestamp(now: DateTime(2026, 12, 12, 20, 0), locale: 'en'),
+      '13:05',
+    );
+    expect(
+      msg.displayTimestamp(now: DateTime(2026, 12, 13, 9, 0), locale: 'en'),
+      '12 Dec · 13:05',
+    );
     expect(msg.donator, isTrue);
 
     final stationMsg = ChatMessage.fromJson('k2', {
