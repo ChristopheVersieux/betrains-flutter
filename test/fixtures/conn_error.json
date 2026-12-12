@@ -1,0 +1,1 @@
+{"exception":"RequestedStopNotFoundException","message":"Invalid request, value 'Nowhereville' for parameter 'to' is invalid: Requested stop not found: Nowhereville","at":"JourneyPlanningV1Controller.java:209","stackTrace":[]}

@@ -1,0 +1,634 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../../models/chat_message.dart';
+import '../../services/chat_service.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/error_view.dart';
+import '../app_shell.dart';
+
+/// Community chat (Android: `ChatFragment`).
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({
+    super.key,
+    this.roomId,
+    this.roomTitle,
+    this.service,
+    this.embedded = false,
+    this.onMessageCountChanged,
+  });
+
+  /// Train id (`IC3834`) or station room (`station:008813003`). Null = global.
+  final String? roomId;
+  final String? roomTitle;
+  final ChatService? service;
+
+  /// When true, renders only the chat body (for embedding in a tab).
+  final bool embedded;
+
+  /// Notifies the parent tab when the loaded message count changes.
+  final ValueChanged<int>? onMessageCountChanged;
+
+  static Future<void> open(
+    BuildContext context, {
+    String? roomId,
+    String? roomTitle,
+  }) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ChatScreen(roomId: roomId, roomTitle: roomTitle),
+    ),
+  );
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  late final ChatService _service = widget.service ?? ChatService();
+  final _controller = TextEditingController();
+  final _scrollController = ScrollController();
+
+  List<ChatMessage>? _messages;
+  Object? _error;
+  bool _loading = true;
+  bool _sending = false;
+  ChatProfile _profile = const ChatProfile(nickname: 'Anonymous');
+  String? _activeRoomId;
+  String? _activeRoomTitle;
+  Timer? _pollTimer;
+
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeRoomId = widget.roomId;
+    _activeRoomTitle = widget.roomTitle;
+    _init();
+    _pollTimer = Timer.periodic(
+      const Duration(seconds: 12),
+      (_) => _load(silent: true),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant ChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.roomId != widget.roomId ||
+        oldWidget.roomTitle != widget.roomTitle) {
+      _activeRoomId = widget.roomId;
+      _activeRoomTitle = widget.roomTitle;
+      _messages = null;
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _init() async {
+    _profile = await _service.readProfile();
+    await _load();
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    if (!silent && mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final list = await _service.fetchMessages(roomId: _activeRoomId);
+      if (!mounted) return;
+      final hadNone = _messages == null;
+      setState(() {
+        _messages = list;
+        _error = null;
+      });
+      widget.onMessageCountChanged?.call(list.length);
+      if (hadNone) _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      if (!silent) setState(() => _error = e);
+    } finally {
+      if (mounted && !silent) setState(() => _loading = false);
+    }
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      }
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty || _sending) return;
+
+    setState(() => _sending = true);
+    try {
+      await _service.sendMessage(
+        userName: _profile.nickname,
+        message: text,
+        roomId: _activeRoomId,
+        picUrl: _profile.photoUrl,
+        userId: _profile.email,
+      );
+      _controller.clear();
+      await _load(silent: true);
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _editProfile() async {
+    final editCtrl = TextEditingController(
+      text: _profile.nickname == 'Anonymous' ? '' : _profile.nickname,
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Profil Chat'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_isAndroid) ...[
+                if (_profile.isGoogleSignedIn)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: _Avatar(
+                      name: _profile.nickname,
+                      photoUrl: _profile.photoUrl,
+                    ),
+                    title: Text(_profile.nickname),
+                    subtitle: Text(
+                      _profile.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Déconnecter Google',
+                      icon: const Icon(Icons.logout),
+                      onPressed: () async {
+                        final updated = await _service.signOutGoogleAndroid();
+                        if (mounted) setState(() => _profile = updated);
+                        setDialogState(() {});
+                      },
+                    ),
+                  )
+                else
+                  FilledButton.tonalIcon(
+                    onPressed: () async {
+                      try {
+                        final updated =
+                            await _service.signInWithGoogleAndroid();
+                        if (updated != null && mounted) {
+                          setState(() => _profile = updated);
+                          editCtrl.text = updated.nickname == 'Anonymous'
+                              ? ''
+                              : updated.nickname;
+                          setDialogState(() {});
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(content: Text(e.toString())),
+                          );
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.login),
+                    label: const Text('Connexion avec Google'),
+                  ),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: editCtrl,
+                autofocus: !_isAndroid,
+                decoration: const InputDecoration(
+                  labelText: 'Pseudo',
+                  hintText: 'Votre pseudo',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Annuler'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await _service.writeNickname(editCtrl.text);
+                final updated = await _service.readProfile();
+                if (mounted) setState(() => _profile = updated);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+              },
+              child: const Text('Enregistrer'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileButton() => TextButton.icon(
+    onPressed: _editProfile,
+    icon: _profile.photoUrl.isNotEmpty
+        ? _Avatar(
+            name: _profile.nickname,
+            photoUrl: _profile.photoUrl,
+            radius: 12,
+          )
+        : const Icon(Icons.person_outline, size: 18),
+    label: Text(_profile.nickname),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _activeRoomId == null
+        ? 'Chat'
+        : (_activeRoomTitle ?? formatTrainName(_activeRoomId));
+    final isTopLevel = widget.roomId == null;
+
+    final content = Column(
+      children: [
+        if (widget.embedded)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              border: Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  width: 0.5,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.forum_outlined,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Messages · $title',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                _buildProfileButton(),
+              ],
+            ),
+          ),
+        if (_loading && _messages == null)
+          const LinearProgressIndicator(minHeight: 2),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _load,
+            child: _buildList(context),
+          ),
+        ),
+        _ComposerBar(
+          controller: _controller,
+          sending: _sending,
+          onSend: _send,
+        ),
+      ],
+    );
+
+    if (widget.embedded) return content;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: isTopLevel ? AppDrawerButton.maybeOf(context) : null,
+        title: Text(title),
+        actions: [
+          if (_activeRoomId != null && isTopLevel)
+            IconButton(
+              tooltip: 'Tous les messages',
+              icon: const Icon(Icons.filter_alt_off),
+              onPressed: () {
+                setState(() {
+                  _activeRoomId = null;
+                  _activeRoomTitle = null;
+                });
+                _load();
+              },
+            ),
+          _buildProfileButton(),
+        ],
+      ),
+      body: content,
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
+    if (_error != null && _messages == null) {
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [ErrorCard(error: _error!, onRetry: _load)],
+      );
+    }
+    final list = _messages;
+    if (list == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (list.isEmpty) {
+      return ListView(
+        children: const [
+          Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: Text('Aucun message pour le moment.')),
+          ),
+        ],
+      );
+    }
+
+    return ListView.separated(
+      controller: _scrollController,
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      itemCount: list.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, i) {
+        final msg = list[i];
+        final isMe =
+            (_profile.email.isNotEmpty && msg.userId == _profile.email) ||
+            (_profile.nickname != 'Anonymous' &&
+                msg.userName == _profile.nickname);
+        return _MessageBubble(
+          message: msg,
+          isMe: isMe,
+          showRoomChip: _activeRoomId == null && msg.trainId.isNotEmpty,
+          onTapRoom: () {
+            setState(() {
+              _activeRoomId = msg.cleanRoomId;
+              _activeRoomTitle = null;
+            });
+            _load();
+          },
+        );
+      },
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({
+    required this.name,
+    required this.photoUrl,
+    this.radius = 16,
+  });
+
+  final String name;
+  final String photoUrl;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final fallback = CircleAvatar(
+      radius: radius,
+      backgroundColor: scheme.secondaryContainer,
+      child: Text(
+        initial,
+        style: TextStyle(
+          fontSize: radius * 0.85,
+          color: scheme.onSecondaryContainer,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+    if (photoUrl.isEmpty) return fallback;
+
+    return SizedBox(
+      width: radius * 2,
+      height: radius * 2,
+      child: ClipOval(
+        child: Image.network(
+          photoUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
+        ),
+      ),
+    );
+  }
+}
+
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({
+    required this.message,
+    required this.isMe,
+    required this.showRoomChip,
+    required this.onTapRoom,
+  });
+
+  final ChatMessage message;
+  final bool isMe;
+  final bool showRoomChip;
+  final VoidCallback onTapRoom;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final body = message.textWithoutGif;
+    final gif = message.gifUrl;
+
+    final bubble = Container(
+      constraints: const BoxConstraints(maxWidth: 300),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isMe ? scheme.primaryContainer : scheme.surfaceContainer,
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(18),
+          topRight: const Radius.circular(18),
+          bottomLeft: Radius.circular(isMe ? 18 : 4),
+          bottomRight: Radius.circular(isMe ? 4 : 18),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  message.userName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isMe ? scheme.onPrimaryContainer : scheme.primary,
+                  ),
+                ),
+              ),
+              if (message.shortTime.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Text(
+                  message.shortTime,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (gif != null) ...[
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                gif,
+                height: 120,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
+          if (body.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              body,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isMe ? scheme.onPrimaryContainer : scheme.onSurface,
+              ),
+            ),
+          ],
+          if (showRoomChip) ...[
+            const SizedBox(height: 6),
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onTapRoom,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      message.isStationRoom ? Icons.place : Icons.train,
+                      size: 12,
+                      color: scheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      message.isStationRoom
+                          ? message.cleanRoomId.replaceFirst('station:', '')
+                          : formatTrainName(message.cleanRoomId),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Align(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!isMe) ...[
+            _Avatar(name: message.userName, photoUrl: message.picUrl),
+            const SizedBox(width: 8),
+          ],
+          Flexible(child: bubble),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComposerBar extends StatelessWidget {
+  const _ComposerBar({
+    required this.controller,
+    required this.sending,
+    required this.onSend,
+  });
+
+  final TextEditingController controller;
+  final bool sending;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                decoration: InputDecoration(
+                  hintText: 'Votre message...',
+                  filled: true,
+                  fillColor: scheme.surfaceContainerHigh,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filled(
+              onPressed: sending ? null : onSend,
+              icon: sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.send),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

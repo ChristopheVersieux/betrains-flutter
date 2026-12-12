@@ -1,0 +1,414 @@
+{
+  "@@locale": "en",
+  "appName": "BeTrains",
+  "@appName": {
+    "description": "Android: R.string.app_name"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Android: R.string.ok"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Android: R.string.cancel"
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "Android: R.string.loading"
+  },
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Android: R.string.refresh"
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Android: R.string.search"
+  },
+  "station": "Station",
+  "@station": {
+    "description": "Android: R.string.station"
+  },
+  "train": "Train",
+  "@train": {
+    "description": "Android: R.string.train"
+  },
+  "trip": "Trip",
+  "@trip": {
+    "description": "Android: R.string.trip"
+  },
+  "checkConnection": "Please check your Internet connection.",
+  "@checkConnection": {
+    "description": "Android: R.string.check_connection"
+  },
+  "irailIssue": "Problem with the server",
+  "@irailIssue": {
+    "description": "Android: R.string.irail_issue"
+  },
+  "irailIssueDetail": "We have issues with the server, you can wait for us to fix it, or send more informations by email.\n\nWe are sorry for the inconvenience.",
+  "@irailIssueDetail": {
+    "description": "Android: R.string.irail_issue_detail"
+  },
+  "apiErrorTitle": "Error from the server",
+  "@apiErrorTitle": {
+    "description": "Android: R.string.msg_api_error_title"
+  },
+  "searchNoResult": "Sorry, no result.",
+  "@searchNoResult": {
+    "description": "Android: R.string.search_no_result"
+  },
+  "genericError": "Something went wrong. Please check your connection again. Maybe our server is down…",
+  "@genericError": {
+    "description": "Android: R.string.txt_error"
+  },
+  "actionChangeDateTime": "Change date and time",
+  "@actionChangeDateTime": {
+    "description": "Android: R.string.action_change_datetime"
+  },
+  "actionAddToFavorites": "Add to favorites",
+  "@actionAddToFavorites": {
+    "description": "Android: R.string.action_add_to_favorites"
+  },
+  "stationPickerTitleBelgium": "Belgium",
+  "@stationPickerTitleBelgium": {
+    "description": "Android: R.string.station_picker_title_belgium"
+  },
+  "stationPickerTitleFavorite": "Favorites",
+  "@stationPickerTitleFavorite": {
+    "description": "Android: R.string.station_picker_title_favorite"
+  },
+  "stationPickerSearch": "Search a station",
+  "@stationPickerSearch": {
+    "description": "Android: R.string.station_picker_search"
+  },
+  "issuesEmpty": "No traffic issues",
+  "@issuesEmpty": {
+    "description": "Android: R.string.issues_empty"
+  },
+  "plannerFrom": "From",
+  "@plannerFrom": {
+    "description": "Android: R.string.planner_from"
+  },
+  "plannerTo": "To",
+  "@plannerTo": {
+    "description": "Android: R.string.planner_to"
+  },
+  "plannerSwap": "Swap stations",
+  "@plannerSwap": {
+    "description": "Android: R.string.planner_swap"
+  },
+  "plannerEarlier": "One hour earlier",
+  "@plannerEarlier": {
+    "description": "Android: R.string.planner_earlier"
+  },
+  "plannerLater": "One hour later",
+  "@plannerLater": {
+    "description": "Android: R.string.planner_later"
+  },
+  "plannerDirect": "Direct",
+  "@plannerDirect": {
+    "description": "Android: R.string.planner_direct"
+  },
+  "plannerPlatform": "Pl. {platform}",
+  "@plannerPlatform": {
+    "description": "Android: R.string.planner_platform",
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerTransferTime": "Transfer · {duration}",
+  "@plannerTransferTime": {
+    "description": "Android: R.string.planner_transfer_time",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trainDelay": "{minutes}′ late",
+  "@trainDelay": {
+    "description": "Android: R.string.info_train_delay",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trainOnTime": "On time",
+  "@trainOnTime": {
+    "description": "Android: R.string.info_train_on_time"
+  },
+  "navPlanner": "Route Planner",
+  "@navPlanner": {
+    "description": "Android: R.string.nav_drawer_planner"
+  },
+  "navIssues": "Traffic Issues",
+  "@navIssues": {
+    "description": "Android: R.string.nav_drawer_issues"
+  },
+  "navStarred": "Starred",
+  "@navStarred": {
+    "description": "Android: R.string.nav_drawer_starred"
+  },
+  "navChat": "Chat",
+  "@navChat": {
+    "description": "Android: R.string.nav_drawer_chat"
+  },
+  "navNotifications": "Notifications",
+  "@navNotifications": {
+    "description": "Android: R.string.nav_drawer_notifications"
+  },
+  "navClosest": "Closest stations",
+  "@navClosest": {
+    "description": "Android: R.string.nav_drawer_closest"
+  },
+  "navExtras": "Extras",
+  "@navExtras": {
+    "description": "Android: R.string.nav_drawer_extras"
+  },
+  "navCompensation": "Compensation",
+  "@navCompensation": {
+    "description": "Android: R.string.nav_drawer_compensation"
+  },
+  "plannerTimeMode": "Arrival/Departure time",
+  "@plannerTimeMode": {
+    "description": "Android: R.string.settings_planner_da"
+  },
+  "introTipATitle": "Getting started",
+  "@introTipATitle": {
+    "description": "Android: R.string.intro_tip_a_title"
+  },
+  "introTipA": "To start immediately, click on the search button.",
+  "@introTipA": {
+    "description": "Android: R.string.intro_tip_a"
+  },
+  "introTipBTitle": "Change stations",
+  "@introTipBTitle": {
+    "description": "Android: R.string.intro_tip_b_title"
+  },
+  "introTipB": "To change the stations, click on a station name and pick an other one.",
+  "@introTipB": {
+    "description": "Android: R.string.intro_tip_b"
+  },
+  "introTipCTitle": "Change date/time",
+  "@introTipCTitle": {
+    "description": "Android: R.string.intro_tip_c_title"
+  },
+  "introTipC": "To change the date or time, click on the date and time field in the upper part.",
+  "@introTipC": {
+    "description": "Android: R.string.intro_tip_c"
+  },
+  "remove": "Delete",
+  "@remove": {
+    "description": "Android: R.string.remove"
+  },
+  "favoritesEmpty": "You can add your favorite stations, trains and trips here.\n\n* Add a favorite station by long-pressing it in the station list\n\n* Or, you can click on the top Bar icon in the Train, Station or Planner view.",
+  "@favoritesEmpty": {
+    "description": "Android: R.string.favorites_empty"
+  },
+  "favoriteAdded": "Added to favourites",
+  "@favoriteAdded": {
+    "description": "Android: R.string.closest_fav_added"
+  },
+  "trafficOfficialTitle": "Official Traffic Info",
+  "@trafficOfficialTitle": {
+    "description": "Android: R.string.traffic_official_title"
+  },
+  "trafficOfficialMessage": "Please visit the official SNCB/NMBS website for complete traffic information.",
+  "@trafficOfficialMessage": {
+    "description": "Android: R.string.traffic_official_message"
+  },
+  "trafficOfficialButton": "Visit Website",
+  "@trafficOfficialButton": {
+    "description": "Android: R.string.traffic_official_button"
+  },
+  "trafficTypeWorks": "Works",
+  "@trafficTypeWorks": {
+    "description": "Android: R.string.traffic_type_works"
+  },
+  "trafficTypeDisruption": "Disruption",
+  "@trafficTypeDisruption": {
+    "description": "Android: R.string.traffic_type_disruption"
+  },
+  "trafficOpenLink": "Open",
+  "@trafficOpenLink": {
+    "description": "Android: R.string.traffic_open_link"
+  },
+  "closestAccuracy": "Accuracy ±{meters} m",
+  "@closestAccuracy": {
+    "description": "Android: R.string.closest_accuracy",
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "closestWalk": "≈ {walkMinutes} min walk",
+  "@closestWalk": {
+    "description": "Android: R.string.closest_walk",
+    "placeholders": {
+      "walkMinutes": {
+        "type": "int"
+      }
+    }
+  },
+  "closestWaitGps": "Waiting for GPS position",
+  "@closestWaitGps": {
+    "description": "Android: R.string.closest_wait_gps"
+  },
+  "closestOpenGps": "Open GPS settings",
+  "@closestOpenGps": {
+    "description": "Android: R.string.closest_open_gps"
+  },
+  "stationDepartures": "Departures",
+  "@stationDepartures": {
+    "description": "Android: R.string.info_station_departures"
+  },
+  "plannerChanges": "{count, plural, =1{{count} change} other{{count} changes}}",
+  "@plannerChanges": {
+    "description": "Android: R.plurals.planner_changes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navTraffic": "Traffic",
+  "@navTraffic": {
+    "description": "New in Flutter"
+  },
+  "navFavorites": "Favorites",
+  "@navFavorites": {
+    "description": "New in Flutter"
+  },
+  "removeFromFavorites": "Remove from favorites",
+  "@removeFromFavorites": {
+    "description": "New in Flutter"
+  },
+  "favoriteRemoved": "Removed from favorites",
+  "@favoriteRemoved": {
+    "description": "New in Flutter"
+  },
+  "stationNoDepartures": "No departures found.",
+  "@stationNoDepartures": {
+    "description": "New in Flutter"
+  },
+  "trainAlerts": "Disruptions on this train",
+  "@trainAlerts": {
+    "description": "New in Flutter"
+  },
+  "trainComposition": "Composition ({count} cars)",
+  "@trainComposition": {
+    "description": "New in Flutter",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstClassShort": "1st",
+  "@firstClassShort": {
+    "description": "New in Flutter"
+  },
+  "closestLocationOff": "Location is turned off on this device.",
+  "@closestLocationOff": {
+    "description": "New in Flutter"
+  },
+  "closestPermissionDenied": "Location permission denied.",
+  "@closestPermissionDenied": {
+    "description": "New in Flutter"
+  },
+  "closestOpenAppSettings": "Open app settings",
+  "@closestOpenAppSettings": {
+    "description": "New in Flutter"
+  },
+  "stationBoardFallbackTitle": "Station info",
+  "@stationBoardFallbackTitle": {
+    "description": "New in Flutter"
+  },
+  "openStationBoard": "Departures from {station}",
+  "@openStationBoard": {
+    "description": "New in Flutter",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "openTrainInfo": "Train {train}",
+  "@openTrainInfo": {
+    "description": "New in Flutter",
+    "placeholders": {
+      "train": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerDeparture": "Departure",
+  "@plannerDeparture": {
+    "description": "New in Flutter"
+  },
+  "plannerArrival": "Arrival",
+  "@plannerArrival": {
+    "description": "New in Flutter"
+  },
+  "plannerNow": "Now",
+  "@plannerNow": {
+    "description": "New in Flutter"
+  },
+  "plannerCancelled": "Cancelled",
+  "@plannerCancelled": {
+    "description": "New in Flutter"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "New in Flutter"
+  },
+  "comingSoonTitle": "Coming soon",
+  "@comingSoonTitle": {
+    "description": "New in Flutter"
+  },
+  "comingSoon": "This section has not been migrated to the new app yet.",
+  "@comingSoon": {
+    "description": "New in Flutter"
+  },
+  "plannerNoConnection": "No connection found for this search.",
+  "@plannerNoConnection": {
+    "description": "New in Flutter"
+  },
+  "plannerAlerts": "Alerts on this route",
+  "@plannerAlerts": {
+    "description": "New in Flutter"
+  },
+  "plannerSameStation": "Departure and arrival are the same station.",
+  "@plannerSameStation": {
+    "description": "New in Flutter"
+  },
+  "plannerWalk": "Walk",
+  "@plannerWalk": {
+    "description": "New in Flutter"
+  },
+  "plannerTowards": "towards {direction}",
+  "@plannerTowards": {
+    "description": "New in Flutter",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "stationPickerEmpty": "No station matches “{query}”.",
+  "@stationPickerEmpty": {
+    "description": "New in Flutter",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "navAbout": "About",
+  "@navAbout": {
+    "description": "Web navigation: about page"
+  }
+}
