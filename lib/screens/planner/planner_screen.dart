@@ -85,93 +85,100 @@ class _PlannerScreenState extends State<PlannerScreen> {
           _expanded = null;
         }
         final scheme = Theme.of(context).colorScheme;
-        return Scaffold(
-          appBar: AppBar(
-            leading: AppDrawerButton.maybeOf(context),
-            backgroundColor: scheme.primaryContainer,
-            foregroundColor: scheme.onPrimaryContainer,
-            title: Text(l10n.navPlanner),
-            actions: [
-              FavoriteButton(item: FavoriteItem.route(_c.from, _c.to)),
-            ],
-          ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-          floatingActionButton: _FloatingPlannerBar(
-            dateTime: _c.dateTime,
-            isLoading: _c.isLoading,
-            onEarlier: _c.isLoading ? null : _c.earlier,
-            onLater: _c.isLoading ? null : _c.later,
-            onPickDateTime: _pickDateTime,
-            onSearch: _c.isLoading ? null : _c.search,
-          ),
-          body: LayoutBuilder(
-            builder: (context, constraints) {
-              final form = _buildForm(context);
-              if (constraints.maxWidth >= 840) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 400,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 8, 96),
-                        children: form,
-                      ),
-                    ),
-                    Expanded(
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 840;
+            final plannerBar = _FloatingPlannerBar(
+              dateTime: _c.dateTime,
+              isLoading: _c.isLoading,
+              onEarlier: _c.isLoading ? null : _c.earlier,
+              onLater: _c.isLoading ? null : _c.later,
+              onPickDateTime: _pickDateTime,
+              onSearch: _c.isLoading ? null : _c.search,
+              inline: isWide,
+            );
+            return Scaffold(
+              appBar: AppBar(
+                leading: AppDrawerButton.maybeOf(context),
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+                title: Text(l10n.navPlanner),
+                actions: [
+                  FavoriteButton(item: FavoriteItem.route(_c.from, _c.to)),
+                ],
+              ),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.centerFloat,
+              floatingActionButton: isWide ? null : plannerBar,
+              body: isWide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 400,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 8, 24),
+                            children: _buildForm(
+                              context,
+                              controls: plannerBar,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: CustomScrollView(
+                            slivers: [
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(8, 0, 16, 24),
+                                sliver: _buildResults(context),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _c.search,
                       child: CustomScrollView(
                         slivers: [
+                          SliverToBoxAdapter(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                borderRadius: const BorderRadius.vertical(
+                                  bottom: Radius.circular(28),
+                                ),
+                              ),
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                              child: _RouteCard(
+                                from: _c.from,
+                                to: _c.to,
+                                onFrom: () => _pickStation(departure: true),
+                                onTo: () => _pickStation(departure: false),
+                                onSwap: _c.swap,
+                              ),
+                            ),
+                          ),
                           SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(8, 0, 16, 96),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                            sliver: SliverList.list(
+                              children: _buildStatusItems(context),
+                            ),
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                             sliver: _buildResults(context),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: _c.search,
-                child: CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: scheme.primaryContainer,
-                          borderRadius: const BorderRadius.vertical(
-                            bottom: Radius.circular(28),
-                          ),
-                        ),
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        child: _RouteCard(
-                          from: _c.from,
-                          to: _c.to,
-                          onFrom: () => _pickStation(departure: true),
-                          onTo: () => _pickStation(departure: false),
-                          onSwap: _c.swap,
-                        ),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      sliver: SliverList.list(children: _buildStatusItems(context)),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                      sliver: _buildResults(context),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  List<Widget> _buildForm(BuildContext context) {
+  List<Widget> _buildForm(BuildContext context, {Widget? controls}) {
     return [
       _RouteCard(
         from: _c.from,
@@ -180,6 +187,10 @@ class _PlannerScreenState extends State<PlannerScreen> {
         onTo: () => _pickStation(departure: false),
         onSwap: _c.swap,
       ),
+      if (controls != null) ...[
+        const SizedBox(height: 12),
+        controls,
+      ],
       ..._buildStatusItems(context),
     ];
   }
@@ -406,6 +417,7 @@ class _FloatingPlannerBar extends StatelessWidget {
     required this.onLater,
     required this.onPickDateTime,
     required this.onSearch,
+    this.inline = false,
   });
 
   final DateTime dateTime;
@@ -414,6 +426,7 @@ class _FloatingPlannerBar extends StatelessWidget {
   final VoidCallback? onLater;
   final VoidCallback onPickDateTime;
   final VoidCallback? onSearch;
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
@@ -425,22 +438,18 @@ class _FloatingPlannerBar extends StatelessWidget {
         ? label
         : label[0].toUpperCase() + label.substring(1);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Material(
-              color: scheme.primaryContainer,
-              elevation: 3,
-              shadowColor: scheme.shadow.withValues(alpha: 0.25),
-              shape: const StadiumBorder(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+    final pill = Material(
+      color: scheme.primaryContainer,
+      elevation: inline ? 0 : 3,
+      shadowColor: scheme.shadow.withValues(alpha: 0.25),
+      shape: const StadiumBorder(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: inline ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment:
+              inline ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+          children: [
                     IconButton(
                       key: const Key('earlierButton'),
                       tooltip: l10n.plannerEarlier,
@@ -509,11 +518,20 @@ class _FloatingPlannerBar extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-          ),
+            );
+
+    return Padding(
+      padding: inline
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisSize: inline ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          if (inline) Expanded(child: pill) else Flexible(child: pill),
           const SizedBox(width: 8),
           FloatingActionButton(
             key: const Key('searchFab'),
+            elevation: inline ? 0 : null,
             tooltip: l10n.search,
             onPressed: onSearch,
             backgroundColor: scheme.primary,
