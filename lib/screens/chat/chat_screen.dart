@@ -8,6 +8,8 @@ import '../../services/chat_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_view.dart';
 import '../app_shell.dart';
+import '../station_board/station_board_screen.dart';
+import '../train_info/train_info_screen.dart';
 
 /// Community chat (Android: `ChatFragment`).
 class ChatScreen extends StatefulWidget {
@@ -383,16 +385,27 @@ class _ChatScreenState extends State<ChatScreen> {
           message: msg,
           isMe: isMe,
           showRoomChip: _activeRoomId == null && msg.trainId.isNotEmpty,
-          onTapRoom: () {
-            setState(() {
-              _activeRoomId = msg.cleanRoomId;
-              _activeRoomTitle = null;
-            });
-            _load();
-          },
+          onTapRoom: () => _openMessageTarget(context, msg),
         );
       },
     );
+  }
+
+  void _openMessageTarget(BuildContext context, ChatMessage msg) {
+    final clean = msg.cleanRoomId.trim();
+    if (clean.isEmpty) return;
+    if (msg.isStationRoom) {
+      final target = clean.replaceFirst(ChatMessage.stationPrefix, '').trim();
+      if (target.isEmpty) return;
+      final isId = RegExp(r'^(BE\.NMBS\.)?\d+$').hasMatch(target);
+      StationBoardScreen.open(
+        context,
+        stationId: isId ? target : null,
+        stationName: isId ? null : target,
+      );
+      return;
+    }
+    TrainInfoScreen.open(context, vehicleId: clean);
   }
 }
 
@@ -459,19 +472,23 @@ class _MessageBubble extends StatelessWidget {
     final body = message.textWithoutGif;
     final gif = message.gifUrl;
 
-    final bubble = Container(
+    final radius = BorderRadius.only(
+      topLeft: const Radius.circular(18),
+      topRight: const Radius.circular(18),
+      bottomLeft: Radius.circular(isMe ? 18 : 4),
+      bottomRight: Radius.circular(isMe ? 4 : 18),
+    );
+    final bubble = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
+      child: Material(
         color: isMe ? scheme.primaryContainer : scheme.surfaceContainer,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(isMe ? 18 : 4),
-          bottomRight: Radius.circular(isMe ? 4 : 18),
-        ),
-      ),
-      child: Column(
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: showRoomChip ? onTapRoom : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -557,6 +574,9 @@ class _MessageBubble extends StatelessWidget {
             ),
           ],
         ],
+      ),
+          ),
+        ),
       ),
     );
 
