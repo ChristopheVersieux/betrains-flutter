@@ -109,6 +109,12 @@ void main() {
             'entry_date': '2026-12-12 13:01:00',
             'train_id': 'IC500',
           },
+          '-A3': {
+            'user_name': 'Legacy',
+            'user_message': 'Ancien format',
+            'entry_date': '2026-12-12 13:02:00',
+            'train_id': '3834',
+          },
         }),
         200,
       );
@@ -117,8 +123,9 @@ void main() {
     final service = ChatService(client: client);
     final list = await service.fetchMessages(roomId: 'IC3834');
     expect(requests, hasLength(2));
-    expect(list, hasLength(1));
+    expect(list, hasLength(2));
     expect(list.first.userMessage, 'Sur IC3834');
+    expect(list.last.userMessage, 'Ancien format');
 
     // Subsequent room query skips the indexed query once 400 was seen.
     final second = await service.fetchMessages(roomId: 'IC500');

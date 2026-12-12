@@ -133,12 +133,36 @@ class ChatService {
 
     final cleanRoom = roomId.replaceFirst('BE.NMBS.', '');
     final filtered = items
-        .where((m) => m.trainId == cleanRoom || m.cleanRoomId == cleanRoom)
+        .where((m) => _matchesRoom(m, cleanRoom))
         .toList();
     if (filtered.length > limit) {
       return filtered.sublist(filtered.length - limit);
     }
     return filtered;
+  }
+
+  /// Matches [m] against [targetRoom], also matching legacy messages that stored
+  /// only the train digits (e.g. `2916` for `IC2916`) or included spaces (`IC 2916`).
+  static bool _matchesRoom(ChatMessage m, String targetRoom) {
+    final msgRoom = m.cleanRoomId.trim();
+    if (msgRoom == targetRoom) return true;
+    if (targetRoom.startsWith(ChatMessage.stationPrefix) ||
+        msgRoom.startsWith(ChatMessage.stationPrefix)) {
+      return false;
+    }
+    final normMsg = msgRoom.replaceAll(' ', '').toUpperCase();
+    final normTarget = targetRoom.replaceAll(' ', '').toUpperCase();
+    if (normMsg == normTarget) return true;
+
+    final targetDigits = RegExp(r'(\d+)$').firstMatch(normTarget)?.group(1);
+    final msgDigits = RegExp(r'^(\d+)$').firstMatch(normMsg)?.group(1);
+    if (targetDigits != null && msgDigits == targetDigits) return true;
+
+    final targetIsDigits = RegExp(r'^\d+$').hasMatch(normTarget);
+    final msgTrailingDigits = RegExp(r'(\d+)$').firstMatch(normMsg)?.group(1);
+    if (targetIsDigits && msgTrailingDigits == normTarget) return true;
+
+    return false;
   }
 
   Future<List<ChatMessage>> _getMessages(Map<String, String> query) async {
