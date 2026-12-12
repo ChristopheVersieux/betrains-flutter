@@ -9,7 +9,6 @@ import '../../services/app_services.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/favorite_button.dart';
-import '../../widgets/glass_surface.dart';
 import '../../widgets/platform_chip.dart';
 import '../../widgets/segmented_tile.dart';
 import '../../widgets/staggered_entrance.dart';
@@ -127,52 +126,110 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
     final stationId = board?.stationInfo?.id ?? widget.stationId;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
+    final photoUrl = board?.stationInfo?.photoUrl;
+    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final appBarActions = [
+      FavoriteButton(
+        item: FavoriteItem.station(StationRef(name, id: stationId)),
+      ),
+      if (_tabIndex == 0)
+        IconButton(
+          tooltip: l10n.actionChangeDateTime,
+          icon: const Icon(Icons.schedule),
+          onPressed: _pickDateTime,
+        ),
+    ];
+
     final boardTab = RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          if (board?.stationInfo?.photoUrl != null)
-            _StationPhoto(
-              url: board!.stationInfo!.photoUrl!,
-              stationName: name,
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
+      child: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: hasPhoto ? 240 : null,
+            actions: appBarActions,
+            foregroundColor: hasPhoto ? Colors.white : null,
+            flexibleSpace: hasPhoto
+                ? FlexibleSpaceBar(
+                    title: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    background: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.network(
+                          photoUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0x99000000),
+                                Color(0x22000000),
+                                Color(0xCC000000),
+                              ],
+                              stops: [0.0, 0.45, 1.0],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
+            title: hasPhoto ? null : Text(name),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            sliver: SliverList.list(
               children: [
-                Expanded(
-                  child: Text(
-                    _dateTime == null
-                        ? l10n.stationDepartures
-                        : '${l10n.stationDepartures} · ${DateFormat('EEE d MMM HH:mm', locale).format(_dateTime!)}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _dateTime == null
+                              ? l10n.stationDepartures
+                              : '${l10n.stationDepartures} · ${DateFormat('EEE d MMM HH:mm', locale).format(_dateTime!)}',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      if (_loading)
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                    ],
                   ),
                 ),
-                if (_loading)
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                if (_error != null) ErrorCard(error: _error!, onRetry: _load),
+                if (board != null && board.departures.isEmpty)
+                  EmptyState(
+                    icon: Icons.departure_board,
+                    message: l10n.stationNoDepartures,
                   ),
+                if (board != null)
+                  for (var i = 0; i < board.departures.length; i++)
+                    StaggeredEntrance(
+                      index: i,
+                      child: _DepartureTile(
+                        departure: board.departures[i],
+                        position: SegmentPosition.of(
+                          i,
+                          board.departures.length,
+                        ),
+                      ),
+                    ),
               ],
             ),
           ),
-          if (_error != null) ErrorCard(error: _error!, onRetry: _load),
-          if (board != null && board.departures.isEmpty)
-            EmptyState(
-              icon: Icons.departure_board,
-              message: l10n.stationNoDepartures,
-            ),
-          if (board != null)
-            for (var i = 0; i < board.departures.length; i++)
-              StaggeredEntrance(
-                index: i,
-                child: _DepartureTile(
-                  departure: board.departures[i],
-                  position: SegmentPosition.of(i, board.departures.length),
-                ),
-              ),
         ],
       ),
     );
@@ -198,20 +255,9 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
           );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(name),
-        actions: [
-          FavoriteButton(
-            item: FavoriteItem.station(StationRef(name, id: stationId)),
-          ),
-          if (_tabIndex == 0)
-            IconButton(
-              tooltip: l10n.actionChangeDateTime,
-              icon: const Icon(Icons.schedule),
-              onPressed: _pickDateTime,
-            ),
-        ],
-      ),
+      appBar: _tabIndex == 0
+          ? null
+          : AppBar(title: Text(name), actions: appBarActions),
       body: IndexedStack(index: _tabIndex, children: [boardTab, chatTab]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,
@@ -234,52 +280,6 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
               child: const Icon(Icons.chat_bubble),
             ),
             label: 'Messages',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StationPhoto extends StatelessWidget {
-  const _StationPhoto({required this.url, required this.stationName});
-
-  final String url;
-  final String stationName;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Stack(
-        children: [
-          Image.network(
-            url,
-            height: 168,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-          Positioned(
-            left: 12,
-            bottom: 12,
-            child: GlassSurface(
-              borderRadius: BorderRadius.circular(14),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.location_city, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    stationName,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
