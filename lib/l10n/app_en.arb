@@ -472,11 +472,15 @@
   "stationPhotoUploading": "Uploading photo...",
   "stationPhotoUploaded": "Photo submitted! It will be visible after 3 validations.",
   "stationPhotoUploadError": "Could not upload photo.",
-  "stationPhotoPendingChip": "Pending ({votes}/3) · Validate",
-  "@stationPhotoPendingChip": { "placeholders": { "votes": { "type": "int" } } },
+  "stationPhotoPendingChip": "Validate photo",
   "stationPhotoValidateTitle": "Validate station photo",
-  "stationPhotoValidateDesc": "Does this photo clearly show {station}? After 3 approvals it becomes visible to everyone.",
-  "@stationPhotoValidateDesc": { "placeholders": { "station": { "type": "String" } } },
+  "stationPhotoValidateDesc": "Does this photo clearly show {station}? Currently {votes}/3 validations — after 3 approvals it becomes visible to everyone.",
+  "@stationPhotoValidateDesc": {
+    "placeholders": {
+      "station": { "type": "String" },
+      "votes": { "type": "int" }
+    }
+  },
   "stationPhotoApprove": "Approve",
   "stationPhotoReject": "Report",
   "stationPhotoAlreadyVoted": "You already voted for this photo ({votes}/3).",

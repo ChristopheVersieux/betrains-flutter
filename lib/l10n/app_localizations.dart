@@ -907,8 +907,8 @@ abstract class AppLocalizations {
   /// No description provided for @stationPhotoPendingChip.
   ///
   /// In en, this message translates to:
-  /// **'Pending ({votes}/3) · Validate'**
-  String stationPhotoPendingChip(int votes);
+  /// **'Validate photo'**
+  String get stationPhotoPendingChip;
 
   /// No description provided for @stationPhotoValidateTitle.
   ///
@@ -919,8 +919,8 @@ abstract class AppLocalizations {
   /// No description provided for @stationPhotoValidateDesc.
   ///
   /// In en, this message translates to:
-  /// **'Does this photo clearly show {station}? After 3 approvals it becomes visible to everyone.'**
-  String stationPhotoValidateDesc(String station);
+  /// **'Does this photo clearly show {station}? Currently {votes}/3 validations — after 3 approvals it becomes visible to everyone.'**
+  String stationPhotoValidateDesc(String station, int votes);
 
   /// No description provided for @stationPhotoApprove.
   ///

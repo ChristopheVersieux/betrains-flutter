@@ -135,9 +135,9 @@
   "stationPhotoUploading": "Envoi de la photo...",
   "stationPhotoUploaded": "Photo envoyée ! Elle sera visible en clair après 3 validations.",
   "stationPhotoUploadError": "Impossible d'envoyer la photo.",
-  "stationPhotoPendingChip": "En attente ({votes}/3) · Valider",
+  "stationPhotoPendingChip": "Valider la photo",
   "stationPhotoValidateTitle": "Valider la photo de la gare",
-  "stationPhotoValidateDesc": "Cette photo montre-t-elle bien la gare de {station} ? Après 3 validations, elle sera affichée en clair pour tous.",
+  "stationPhotoValidateDesc": "Cette photo montre-t-elle bien la gare de {station} ? Actuellement {votes}/3 validations — après 3 validations, elle sera affichée en clair pour tous.",
   "stationPhotoApprove": "Valider",
   "stationPhotoReject": "Signaler",
   "stationPhotoAlreadyVoted": "Vous avez déjà voté pour cette photo ({votes}/3)."

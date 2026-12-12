@@ -469,16 +469,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stationPhotoUploadError => 'Could not upload photo.';
 
   @override
-  String stationPhotoPendingChip(int votes) {
-    return 'Pending ($votes/3) · Validate';
-  }
+  String get stationPhotoPendingChip => 'Validate photo';
 
   @override
   String get stationPhotoValidateTitle => 'Validate station photo';
 
   @override
-  String stationPhotoValidateDesc(String station) {
-    return 'Does this photo clearly show $station? After 3 approvals it becomes visible to everyone.';
+  String stationPhotoValidateDesc(String station, int votes) {
+    return 'Does this photo clearly show $station? Currently $votes/3 validations — after 3 approvals it becomes visible to everyone.';
   }
 
   @override

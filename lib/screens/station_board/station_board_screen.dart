@@ -176,7 +176,9 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(l10n.stationPhotoValidateDesc(stationName)),
+              Text(
+                l10n.stationPhotoValidateDesc(stationName, _photoState.votes),
+              ),
               if (_photoState.hasVoted) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -369,11 +371,7 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
                                 Icons.verified_user_outlined,
                                 size: 16,
                               ),
-                              label: Text(
-                                l10n.stationPhotoPendingChip(
-                                  _photoState.votes,
-                                ),
-                              ),
+                              label: Text(l10n.stationPhotoPendingChip),
                               onPressed: () =>
                                   _showValidateDialog(stationId, name),
                             ),

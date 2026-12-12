@@ -470,16 +470,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get stationPhotoUploadError => 'Kan de foto niet uploaden.';
 
   @override
-  String stationPhotoPendingChip(int votes) {
-    return 'In afwachting ($votes/3) · Keuren';
-  }
+  String get stationPhotoPendingChip => 'Foto goedkeuren';
 
   @override
   String get stationPhotoValidateTitle => 'Stationsfoto goedkeuren';
 
   @override
-  String stationPhotoValidateDesc(String station) {
-    return 'Toont deze foto duidelijk het station van $station? Na 3 goedkeuringen wordt ze voor iedereen zichtbaar.';
+  String stationPhotoValidateDesc(String station, int votes) {
+    return 'Toont deze foto duidelijk het station van $station? Momenteel $votes/3 goedkeuringen — na 3 goedkeuringen wordt ze voor iedereen zichtbaar.';
   }
 
   @override

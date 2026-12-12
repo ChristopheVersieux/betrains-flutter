@@ -135,9 +135,9 @@
   "stationPhotoUploading": "Foto uploaden...",
   "stationPhotoUploaded": "Foto verzonden! Ze wordt zichtbaar na 3 goedkeuringen.",
   "stationPhotoUploadError": "Kan de foto niet uploaden.",
-  "stationPhotoPendingChip": "In afwachting ({votes}/3) · Keuren",
+  "stationPhotoPendingChip": "Foto goedkeuren",
   "stationPhotoValidateTitle": "Stationsfoto goedkeuren",
-  "stationPhotoValidateDesc": "Toont deze foto duidelijk het station van {station}? Na 3 goedkeuringen wordt ze voor iedereen zichtbaar.",
+  "stationPhotoValidateDesc": "Toont deze foto duidelijk het station van {station}? Momenteel {votes}/3 goedkeuringen — na 3 goedkeuringen wordt ze voor iedereen zichtbaar.",
   "stationPhotoApprove": "Goedkeuren",
   "stationPhotoReject": "Melden",
   "stationPhotoAlreadyVoted": "Je hebt al gestemd voor deze foto ({votes}/3)."
