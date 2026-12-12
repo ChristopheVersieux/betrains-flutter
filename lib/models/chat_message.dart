@@ -38,8 +38,8 @@ class ChatMessage {
     return entryDate;
   }
 
-  /// Returns `HH:mm` for today's messages, or `dd MMM · HH:mm` (e.g. `03 Nov · 18:35`)
-  /// when the message is from another day.
+  /// Returns `HH:mm` for today's messages, `dd MMM · HH:mm` for other days
+  /// of the current year, or `dd MMM yyyy · HH:mm` for previous years.
   String displayTimestamp({DateTime? now, String? locale}) {
     final dt = DateTime.tryParse(entryDate.trim().replaceFirst(' ', 'T'));
     if (dt == null) return shortTime;
@@ -47,11 +47,12 @@ class ChatMessage {
     if (dt.year == ref.year && dt.month == ref.month && dt.day == ref.day) {
       return shortTime;
     }
+    final pattern = dt.year == ref.year ? 'dd MMM' : 'dd MMM yyyy';
     String dateLabel;
     try {
-      dateLabel = DateFormat('dd MMM', locale).format(dt);
+      dateLabel = DateFormat(pattern, locale).format(dt);
     } catch (_) {
-      dateLabel = DateFormat('dd MMM').format(dt);
+      dateLabel = DateFormat(pattern).format(dt);
     }
     return shortTime.isEmpty ? dateLabel : '$dateLabel · $shortTime';
   }

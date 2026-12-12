@@ -32,6 +32,10 @@ void main() {
       msg.displayTimestamp(now: DateTime(2026, 12, 13, 9, 0), locale: 'en'),
       '12 Dec · 13:05',
     );
+    expect(
+      msg.displayTimestamp(now: DateTime(2027, 1, 5, 9, 0), locale: 'en'),
+      '12 Dec 2026 · 13:05',
+    );
     expect(msg.donator, isTrue);
 
     final stationMsg = ChatMessage.fromJson('k2', {
