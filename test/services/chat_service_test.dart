@@ -76,4 +76,46 @@ void main() {
     expect(lastMethod, 'POST');
     expect(lastUri.path, '/chat.json');
   });
+
+  test('ChatService falls back to client-side room filter on 400', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final requests = <Uri>[];
+
+    final client = MockClient((req) async {
+      requests.add(req.url);
+      if (req.url.queryParameters['orderBy'] == '"train_id"') {
+        return http.Response('{"error":"Index not defined"}', 400);
+      }
+      return http.Response(
+        jsonEncode({
+          '-A1': {
+            'user_name': 'Bob',
+            'user_message': 'Sur IC3834',
+            'entry_date': '2026-12-12 13:00:00',
+            'train_id': 'IC3834',
+          },
+          '-A2': {
+            'user_name': 'Alice',
+            'user_message': 'Autre train',
+            'entry_date': '2026-12-12 13:01:00',
+            'train_id': 'IC500',
+          },
+        }),
+        200,
+      );
+    });
+
+    final service = ChatService(client: client);
+    final list = await service.fetchMessages(roomId: 'IC3834');
+    expect(requests, hasLength(2));
+    expect(list, hasLength(1));
+    expect(list.first.userMessage, 'Sur IC3834');
+
+    // Subsequent room query skips the indexed query once 400 was seen.
+    final second = await service.fetchMessages(roomId: 'IC500');
+    expect(requests, hasLength(3));
+    expect(second, hasLength(1));
+    expect(second.first.userMessage, 'Autre train');
+  });
 }

@@ -45,6 +45,7 @@ class ChatService {
   final http.Client _client;
   final Uri _baseUri;
   final SharedPreferencesAsync _prefs;
+  bool _useClientRoomFilter = false;
 
   Future<ChatProfile> readProfile() async {
     final name = await _prefs.getString(_kNickname);
@@ -108,15 +109,39 @@ class ChatService {
     String? roomId,
     int limit = 80,
   }) async {
-    final query = <String, String>{
-      if (roomId != null && roomId.isNotEmpty) ...{
-        'orderBy': '"train_id"',
-        'equalTo': '"$roomId"',
-      } else
-        'orderBy': r'"$key"',
-      'limitToLast': '$limit',
-    };
+    final hasRoom = roomId != null && roomId.isNotEmpty;
+    if (hasRoom && !_useClientRoomFilter) {
+      try {
+        return await _getMessages({
+          'orderBy': '"train_id"',
+          'equalTo': '"$roomId"',
+          'limitToLast': '$limit',
+        });
+      } on IrailHttpException catch (e) {
+        if (e.statusCode != 400) rethrow;
+        // Firebase RTDB returns 400 when `.indexOn: "train_id"` is missing.
+        _useClientRoomFilter = true;
+      }
+    }
 
+    final fetchLimit = hasRoom ? (limit < 300 ? 300 : limit) : limit;
+    final items = await _getMessages({
+      'orderBy': r'"$key"',
+      'limitToLast': '$fetchLimit',
+    });
+    if (!hasRoom) return items;
+
+    final cleanRoom = roomId.replaceFirst('BE.NMBS.', '');
+    final filtered = items
+        .where((m) => m.trainId == cleanRoom || m.cleanRoomId == cleanRoom)
+        .toList();
+    if (filtered.length > limit) {
+      return filtered.sublist(filtered.length - limit);
+    }
+    return filtered;
+  }
+
+  Future<List<ChatMessage>> _getMessages(Map<String, String> query) async {
     final uri = _baseUri.replace(path: '/chat.json', queryParameters: query);
     try {
       final response = await _client
