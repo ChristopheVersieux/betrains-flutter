@@ -767,11 +767,18 @@ bool _hasMapPoints(List<VehicleStop> stops) {
   return false;
 }
 
-class _RouteMapCard extends StatelessWidget {
+class _RouteMapCard extends StatefulWidget {
   const _RouteMapCard({required this.stops, this.hero = false});
 
   final List<VehicleStop> stops;
   final bool hero;
+
+  @override
+  State<_RouteMapCard> createState() => _RouteMapCardState();
+}
+
+class _RouteMapCardState extends State<_RouteMapCard> {
+  bool _ready = false;
 
   static const _minimalLightStyle = '''[
     {"featureType": "poi", "stylers": [{"visibility": "off"}]},
@@ -781,6 +788,7 @@ class _RouteMapCard extends StatelessWidget {
     {"featureType": "road.highway", "elementType": "geometry", "stylers": [{"color": "#d6dbe3"}]},
     {"featureType": "road.arterial", "elementType": "geometry", "stylers": [{"color": "#e3e7ed"}]},
     {"featureType": "transit", "stylers": [{"visibility": "off"}]},
+    {"featureType": "administrative.country", "elementType": "labels", "stylers": [{"visibility": "off"}]},
     {"featureType": "administrative.locality", "elementType": "labels.text.fill", "stylers": [{"color": "#43474e"}]}
   ]''';
 
@@ -795,6 +803,7 @@ class _RouteMapCard extends StatelessWidget {
     {"featureType": "road.highway", "elementType": "geometry", "stylers": [{"color": "#6b7485"}]},
     {"featureType": "road.highway.controlled_access", "elementType": "geometry", "stylers": [{"color": "#7b8599"}]},
     {"featureType": "transit", "stylers": [{"visibility": "off"}]},
+    {"featureType": "administrative.country", "elementType": "labels", "stylers": [{"visibility": "off"}]},
     {"featureType": "water", "elementType": "geometry", "stylers": [{"color": "#0e1115"}]}
   ]''';
 
@@ -802,7 +811,7 @@ class _RouteMapCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final mapped = <(VehicleStop, LatLng)>[
-      for (final s in stops)
+      for (final s in widget.stops)
         if (s.stationInfo != null &&
             s.stationInfo!.latitude != 0 &&
             s.stationInfo!.longitude != 0)
@@ -846,28 +855,35 @@ class _RouteMapCard extends StatelessWidget {
         ? mapped[lastLeftIndex].$2
         : (mapped.isNotEmpty ? mapped.first.$2 : null);
 
-    final map = IgnorePointer(
-      child: GoogleMap(
-        initialCameraPosition: CameraPosition(target: center, zoom: 9),
-        style: isDark ? _minimalDarkStyle : _minimalLightStyle,
-        scrollGesturesEnabled: false,
-        zoomGesturesEnabled: false,
-        tiltGesturesEnabled: false,
-        rotateGesturesEnabled: false,
-        zoomControlsEnabled: false,
-        myLocationButtonEnabled: false,
-        mapToolbarEnabled: false,
-        compassEnabled: false,
-        onMapCreated: (controller) async {
-          if (points.length >= 2) {
-            await Future<void>.delayed(const Duration(milliseconds: 120));
-            try {
-              await controller.moveCamera(
-                CameraUpdate.newLatLngBounds(bounds, 36),
-              );
-            } catch (_) {}
-          }
-        },
+    final map = ColoredBox(
+      color: isDark ? const Color(0xFF191C20) : const Color(0xFFF2F3F5),
+      child: AnimatedOpacity(
+        opacity: _ready ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        child: IgnorePointer(
+          child: GoogleMap(
+            initialCameraPosition: CameraPosition(target: center, zoom: 9),
+            style: isDark ? _minimalDarkStyle : _minimalLightStyle,
+            scrollGesturesEnabled: false,
+            zoomGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            rotateGesturesEnabled: false,
+            zoomControlsEnabled: false,
+            myLocationButtonEnabled: false,
+            mapToolbarEnabled: false,
+            compassEnabled: false,
+            onMapCreated: (controller) async {
+              if (points.length >= 2) {
+                await Future<void>.delayed(const Duration(milliseconds: 120));
+                try {
+                  await controller.moveCamera(
+                    CameraUpdate.newLatLngBounds(bounds, 36),
+                  );
+                } catch (_) {}
+              }
+              await Future<void>.delayed(const Duration(milliseconds: 80));
+              if (mounted) setState(() => _ready = true);
+            },
         polylines: {
           if (passedPoints.length >= 2)
             Polyline(
@@ -895,20 +911,22 @@ class _RouteMapCard extends StatelessWidget {
               strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
             ),
         },
-        markers: {
-          if (trainPosition != null)
-            Marker(
-              markerId: const MarkerId('train_position'),
-              position: trainPosition,
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueAzure,
-              ),
-            ),
-        },
+            markers: {
+              if (trainPosition != null)
+                Marker(
+                  markerId: const MarkerId('train_position'),
+                  position: trainPosition,
+                  icon: BitmapDescriptor.defaultMarkerWithHue(
+                    BitmapDescriptor.hueAzure,
+                  ),
+                ),
+            },
+          ),
+        ),
       ),
     );
 
-    if (hero) return map;
+    if (widget.hero) return map;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: SizedBox(height: 185, child: map),
