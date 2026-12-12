@@ -448,4 +448,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitWalkThrough => 'Walk-through';
+
+  @override
+  String get stationPhotoAdd => 'Add a photo';
+
+  @override
+  String get stationPhotoFromCamera => 'Take a photo';
+
+  @override
+  String get stationPhotoFromGallery => 'Choose from gallery';
+
+  @override
+  String get stationPhotoUploading => 'Uploading photo...';
+
+  @override
+  String get stationPhotoUploaded =>
+      'Photo submitted! It will be visible after 3 validations.';
+
+  @override
+  String get stationPhotoUploadError => 'Could not upload photo.';
+
+  @override
+  String stationPhotoPendingChip(int votes) {
+    return 'Pending ($votes/3) · Validate';
+  }
+
+  @override
+  String get stationPhotoValidateTitle => 'Validate station photo';
+
+  @override
+  String stationPhotoValidateDesc(String station) {
+    return 'Does this photo clearly show $station? After 3 approvals it becomes visible to everyone.';
+  }
+
+  @override
+  String get stationPhotoApprove => 'Approve';
+
+  @override
+  String get stationPhotoReject => 'Report';
+
+  @override
+  String stationPhotoAlreadyVoted(int votes) {
+    return 'You already voted for this photo ($votes/3).';
+  }
 }

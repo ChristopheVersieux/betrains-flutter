@@ -449,4 +449,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get unitWalkThrough => 'Doorloop';
+
+  @override
+  String get stationPhotoAdd => 'Foto toevoegen';
+
+  @override
+  String get stationPhotoFromCamera => 'Foto nemen';
+
+  @override
+  String get stationPhotoFromGallery => 'Kiezen uit galerij';
+
+  @override
+  String get stationPhotoUploading => 'Foto uploaden...';
+
+  @override
+  String get stationPhotoUploaded =>
+      'Foto verzonden! Ze wordt zichtbaar na 3 goedkeuringen.';
+
+  @override
+  String get stationPhotoUploadError => 'Kan de foto niet uploaden.';
+
+  @override
+  String stationPhotoPendingChip(int votes) {
+    return 'In afwachting ($votes/3) · Keuren';
+  }
+
+  @override
+  String get stationPhotoValidateTitle => 'Stationsfoto goedkeuren';
+
+  @override
+  String stationPhotoValidateDesc(String station) {
+    return 'Toont deze foto duidelijk het station van $station? Na 3 goedkeuringen wordt ze voor iedereen zichtbaar.';
+  }
+
+  @override
+  String get stationPhotoApprove => 'Goedkeuren';
+
+  @override
+  String get stationPhotoReject => 'Melden';
+
+  @override
+  String stationPhotoAlreadyVoted(int votes) {
+    return 'Je hebt al gestemd voor deze foto ($votes/3).';
+  }
 }

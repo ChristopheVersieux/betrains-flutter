@@ -451,4 +451,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unitWalkThrough => 'Intercirculation';
+
+  @override
+  String get stationPhotoAdd => 'Ajouter une photo';
+
+  @override
+  String get stationPhotoFromCamera => 'Prendre une photo';
+
+  @override
+  String get stationPhotoFromGallery => 'Choisir dans la galerie';
+
+  @override
+  String get stationPhotoUploading => 'Envoi de la photo...';
+
+  @override
+  String get stationPhotoUploaded =>
+      'Photo envoyée ! Elle sera visible en clair après 3 validations.';
+
+  @override
+  String get stationPhotoUploadError => 'Impossible d\'envoyer la photo.';
+
+  @override
+  String stationPhotoPendingChip(int votes) {
+    return 'En attente ($votes/3) · Valider';
+  }
+
+  @override
+  String get stationPhotoValidateTitle => 'Valider la photo de la gare';
+
+  @override
+  String stationPhotoValidateDesc(String station) {
+    return 'Cette photo montre-t-elle bien la gare de $station ? Après 3 validations, elle sera affichée en clair pour tous.';
+  }
+
+  @override
+  String get stationPhotoApprove => 'Valider';
+
+  @override
+  String get stationPhotoReject => 'Signaler';
+
+  @override
+  String stationPhotoAlreadyVoted(int votes) {
+    return 'Vous avez déjà voté pour cette photo ($votes/3).';
+  }
 }

@@ -465,5 +465,20 @@
   "unitAirConditioning": "Air conditioning",
   "unitHeating": "Heating",
   "unitSemiAutoDoors": "Semi-auto doors",
-  "unitWalkThrough": "Walk-through"
+  "unitWalkThrough": "Walk-through",
+  "stationPhotoAdd": "Add a photo",
+  "stationPhotoFromCamera": "Take a photo",
+  "stationPhotoFromGallery": "Choose from gallery",
+  "stationPhotoUploading": "Uploading photo...",
+  "stationPhotoUploaded": "Photo submitted! It will be visible after 3 validations.",
+  "stationPhotoUploadError": "Could not upload photo.",
+  "stationPhotoPendingChip": "Pending ({votes}/3) · Validate",
+  "@stationPhotoPendingChip": { "placeholders": { "votes": { "type": "int" } } },
+  "stationPhotoValidateTitle": "Validate station photo",
+  "stationPhotoValidateDesc": "Does this photo clearly show {station}? After 3 approvals it becomes visible to everyone.",
+  "@stationPhotoValidateDesc": { "placeholders": { "station": { "type": "String" } } },
+  "stationPhotoApprove": "Approve",
+  "stationPhotoReject": "Report",
+  "stationPhotoAlreadyVoted": "You already voted for this photo ({votes}/3).",
+  "@stationPhotoAlreadyVoted": { "placeholders": { "votes": { "type": "int" } } }
 }

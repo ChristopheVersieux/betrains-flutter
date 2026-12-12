@@ -867,6 +867,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Walk-through'**
   String get unitWalkThrough;
+
+  /// No description provided for @stationPhotoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get stationPhotoAdd;
+
+  /// No description provided for @stationPhotoFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get stationPhotoFromCamera;
+
+  /// No description provided for @stationPhotoFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get stationPhotoFromGallery;
+
+  /// No description provided for @stationPhotoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo...'**
+  String get stationPhotoUploading;
+
+  /// No description provided for @stationPhotoUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo submitted! It will be visible after 3 validations.'**
+  String get stationPhotoUploaded;
+
+  /// No description provided for @stationPhotoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload photo.'**
+  String get stationPhotoUploadError;
+
+  /// No description provided for @stationPhotoPendingChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending ({votes}/3) · Validate'**
+  String stationPhotoPendingChip(int votes);
+
+  /// No description provided for @stationPhotoValidateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Validate station photo'**
+  String get stationPhotoValidateTitle;
+
+  /// No description provided for @stationPhotoValidateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Does this photo clearly show {station}? After 3 approvals it becomes visible to everyone.'**
+  String stationPhotoValidateDesc(String station);
+
+  /// No description provided for @stationPhotoApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get stationPhotoApprove;
+
+  /// No description provided for @stationPhotoReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get stationPhotoReject;
+
+  /// No description provided for @stationPhotoAlreadyVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'You already voted for this photo ({votes}/3).'**
+  String stationPhotoAlreadyVoted(int votes);
 }
 
 class _AppLocalizationsDelegate

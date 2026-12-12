@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -6,6 +8,7 @@ import '../../models/favorite_item.dart';
 import '../../models/liveboard.dart';
 import '../../models/station.dart';
 import '../../services/app_services.dart';
+import '../../services/station_photo_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/favorite_button.dart';
@@ -52,6 +55,7 @@ class StationBoardScreen extends StatefulWidget {
 
 class _StationBoardScreenState extends State<StationBoardScreen> {
   final _chatKey = GlobalKey<ChatScreenState>();
+  final _photoService = StationPhotoService();
   Liveboard? _board;
   Object? _error;
   bool _loading = true;
@@ -59,6 +63,9 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
   bool _started = false;
   int _tabIndex = 0;
   int _chatCount = 0;
+  StationPhotoState _photoState = StationPhotoState.none;
+  String? _resolvedPhotoForId;
+  bool _uploadingPhoto = false;
 
   @override
   void didChangeDependencies() {
@@ -67,6 +74,164 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
       _started = true;
       _load();
     }
+  }
+
+  Future<void> _resolvePhoto(String? stationId, {bool force = false}) async {
+    final clean = stationId == null
+        ? ''
+        : StationPhotoService.cleanStationId(stationId);
+    if (clean.isEmpty) return;
+    if (!force && _resolvedPhotoForId == clean) return;
+    _resolvedPhotoForId = clean;
+    final state = await _photoService.resolve(clean);
+    if (!mounted) return;
+    setState(() => _photoState = state);
+  }
+
+  Future<void> _pickAndUploadPhoto(String stationId) async {
+    final l10n = AppLocalizations.of(context);
+    ImageSource? source;
+    if (kIsWeb) {
+      source = ImageSource.gallery;
+    } else {
+      source = await showModalBottomSheet<ImageSource>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: Text(l10n.stationPhotoFromCamera),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(l10n.stationPhotoFromGallery),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (source == null || !mounted) return;
+
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _uploadingPhoto = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final next = await _photoService.uploadPending(
+        stationId: stationId,
+        bytes: bytes,
+        filename: picked.name.isEmpty ? 'station.jpg' : picked.name,
+      );
+      if (!mounted) return;
+      setState(() => _photoState = next);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.stationPhotoUploaded)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.stationPhotoUploadError)),
+      );
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
+  }
+
+  Future<void> _showValidateDialog(String stationId, String stationName) async {
+    final l10n = AppLocalizations.of(context);
+    final clearUrl = _photoState.url;
+    if (clearUrl == null) return;
+    var submitting = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(l10n.stationPhotoValidateTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  clearUrl,
+                  height: 200,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox(
+                    height: 120,
+                    child: Center(child: Icon(Icons.broken_image_outlined)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.stationPhotoValidateDesc(stationName)),
+              if (_photoState.hasVoted) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.stationPhotoAlreadyVoted(_photoState.votes),
+                  style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(ctx).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.actionCancel),
+            ),
+            if (!_photoState.hasVoted) ...[
+              TextButton.icon(
+                onPressed: submitting
+                    ? null
+                    : () async {
+                        setDialogState(() => submitting = true);
+                        final next = await _photoService.vote(
+                          stationId: stationId,
+                          current: _photoState,
+                          approve: false,
+                        );
+                        if (mounted) setState(() => _photoState = next);
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                      },
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.stationPhotoReject),
+              ),
+              FilledButton.icon(
+                onPressed: submitting
+                    ? null
+                    : () async {
+                        setDialogState(() => submitting = true);
+                        final next = await _photoService.vote(
+                          stationId: stationId,
+                          current: _photoState,
+                          approve: true,
+                        );
+                        if (mounted) setState(() => _photoState = next);
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                      },
+                icon: const Icon(Icons.thumb_up_outlined),
+                label: Text(l10n.stationPhotoApprove),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -85,9 +250,11 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
       );
       if (!mounted) return;
       setState(() => _board = board);
+      _resolvePhoto(board.stationInfo?.id ?? widget.stationId);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e);
+      _resolvePhoto(widget.stationId);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -133,8 +300,8 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
     final stationId = board?.stationInfo?.id ?? widget.stationId;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
-    final photoUrl = board?.stationInfo?.photoUrl;
-    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
+    final photoUrl = _photoState.displayUrl;
+    final hasPhoto = _photoState.hasAny && photoUrl != null;
     final appBarActions = [
       FavoriteButton(
         item: FavoriteItem.station(StationRef(name, id: stationId)),
@@ -185,6 +352,32 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
                             ),
                           ),
                         ),
+                        if (_photoState.isPending && stationId != null)
+                          Positioned.fill(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTap: () =>
+                                  _showValidateDialog(stationId, name),
+                            ),
+                          ),
+                        if (_photoState.isPending && stationId != null)
+                          Positioned(
+                            right: 16,
+                            bottom: 16,
+                            child: ActionChip(
+                              avatar: const Icon(
+                                Icons.verified_user_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                l10n.stationPhotoPendingChip(
+                                  _photoState.votes,
+                                ),
+                              ),
+                              onPressed: () =>
+                                  _showValidateDialog(stationId, name),
+                            ),
+                          ),
                       ],
                     ),
                   )
@@ -195,6 +388,31 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             sliver: SliverList.list(
               children: [
+                if (!hasPhoto && stationId != null && stationId.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Center(
+                      child: OutlinedButton.icon(
+                        onPressed: _uploadingPhoto
+                            ? null
+                            : () => _pickAndUploadPhoto(stationId),
+                        icon: _uploadingPhoto
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.add_a_photo_outlined),
+                        label: Text(
+                          _uploadingPhoto
+                              ? l10n.stationPhotoUploading
+                              : l10n.stationPhotoAdd,
+                        ),
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _StationTimeBar(
