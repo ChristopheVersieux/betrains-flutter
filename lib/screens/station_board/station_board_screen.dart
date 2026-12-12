@@ -51,6 +51,7 @@ class StationBoardScreen extends StatefulWidget {
 }
 
 class _StationBoardScreenState extends State<StationBoardScreen> {
+  final _chatKey = GlobalKey<ChatScreenState>();
   Liveboard? _board;
   Object? _error;
   bool _loading = true;
@@ -232,13 +233,18 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
 
     final chatTab = (stationId != null && stationId.isNotEmpty)
         ? ChatScreen(
+            key: _chatKey,
             embedded: true,
+            showEmbeddedHeader: false,
             roomId: 'station:${stationId.replaceFirst('BE.NMBS.', '')}',
             roomTitle: name,
             onMessageCountChanged: (count) {
               if (mounted && _chatCount != count) {
                 setState(() => _chatCount = count);
               }
+            },
+            onProfileChanged: (_) {
+              if (mounted) setState(() {});
             },
           )
         : _loading
@@ -253,7 +259,13 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
     return Scaffold(
       appBar: _tabIndex == 0
           ? null
-          : AppBar(title: Text(name), actions: appBarActions),
+          : AppBar(
+              actions: [
+                if (_chatKey.currentState != null)
+                  _chatKey.currentState!.buildProfileButton(),
+                ...appBarActions,
+              ],
+            ),
       body: IndexedStack(index: _tabIndex, children: [boardTab, chatTab]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,

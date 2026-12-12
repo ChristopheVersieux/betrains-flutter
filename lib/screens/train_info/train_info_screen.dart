@@ -146,7 +146,7 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: _tabIndex == 1 ? null : Text(title),
         actions: [
           if (_tabIndex == 1 && _chatKey.currentState != null)
             _chatKey.currentState!.buildProfileButton(),
