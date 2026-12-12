@@ -111,7 +111,7 @@ class _AppShellState extends State<AppShell> {
       ('Chat', Icons.chat_bubble_outline, Icons.chat_bubble),
       (l10n.navFavorites, Icons.star_outline, Icons.star),
       (l10n.navClosest, Icons.near_me_outlined, Icons.near_me),
-      ('À propos', Icons.info_outline, Icons.info),
+      (l10n.navAbout, Icons.info_outline, Icons.info),
     ];
     Widget page(int i) => switch (i) {
       AppShell.plannerTab => PlannerScreen(controller: _planner!),

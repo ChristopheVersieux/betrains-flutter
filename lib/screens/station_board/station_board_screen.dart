@@ -249,10 +249,10 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
           )
         : _loading
         ? const Center(child: CircularProgressIndicator())
-        : const Center(
+        : Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Identifiant de gare indisponible pour le chat.'),
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.stationChatUnavailable),
             ),
           );
 
@@ -287,7 +287,7 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
               label: Text('$_chatCount'),
               child: const Icon(Icons.chat_bubble),
             ),
-            label: 'Messages',
+            label: l10n.navMessages,
           ),
         ],
       ),

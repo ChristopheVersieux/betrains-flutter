@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../services/app_services.dart';
 import '../../widgets/segmented_tile.dart';
 import '../app_shell.dart';
@@ -10,6 +11,7 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final openUrl = AppScope.of(context).openUrl;
@@ -17,7 +19,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: AppDrawerButton.maybeOf(context),
-        title: const Text('À propos'),
+        title: Text(l10n.navAbout),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),

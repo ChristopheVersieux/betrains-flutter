@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/chat_message.dart';
 import '../../services/chat_service.dart';
 import '../../utils/formatters.dart';
@@ -166,6 +167,7 @@ class ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _editProfile() async {
+    final l10n = AppLocalizations.of(context);
     final editCtrl = TextEditingController(
       text: _profile.nickname == 'Anonymous' ? '' : _profile.nickname,
     );
@@ -173,7 +175,7 @@ class ChatScreenState extends State<ChatScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Profil Chat'),
+          title: Text(l10n.chatProfileTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -193,7 +195,7 @@ class ChatScreenState extends State<ChatScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     trailing: IconButton(
-                      tooltip: 'Déconnecter Google',
+                      tooltip: l10n.chatSignOutGoogle,
                       icon: const Icon(Icons.logout),
                       onPressed: () async {
                         final updated = await _service.signOutGoogleAndroid();
@@ -228,16 +230,16 @@ class ChatScreenState extends State<ChatScreen> {
                       }
                     },
                     icon: const Icon(Icons.login),
-                    label: const Text('Connexion avec Google'),
+                    label: Text(l10n.chatSignInGoogle),
                   ),
                 const SizedBox(height: 12),
               ],
               TextField(
                 controller: editCtrl,
                 autofocus: !_isAndroid,
-                decoration: const InputDecoration(
-                  labelText: 'Pseudo',
-                  hintText: 'Votre pseudo',
+                decoration: InputDecoration(
+                  labelText: l10n.chatNickname,
+                  hintText: l10n.chatNicknameHint,
                 ),
               ),
             ],
@@ -245,7 +247,7 @@ class ChatScreenState extends State<ChatScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Annuler'),
+              child: Text(l10n.actionCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -257,7 +259,7 @@ class ChatScreenState extends State<ChatScreen> {
                 }
                 if (ctx.mounted) Navigator.of(ctx).pop();
               },
-              child: const Text('Enregistrer'),
+              child: Text(l10n.actionSave),
             ),
           ],
         ),
@@ -281,8 +283,9 @@ class ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final title = _activeRoomId == null
-        ? 'Chat'
+        ? l10n.navChat
         : (_activeRoomTitle ?? formatTrainName(_activeRoomId));
     final isTopLevel = widget.roomId == null;
 
@@ -310,7 +313,7 @@ class ChatScreenState extends State<ChatScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Messages · $title',
+                    '${l10n.navMessages} · $title',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelLarge,
@@ -345,7 +348,7 @@ class ChatScreenState extends State<ChatScreen> {
         actions: [
           if (_activeRoomId != null && isTopLevel)
             IconButton(
-              tooltip: 'Tous les messages',
+              tooltip: l10n.chatAllMessages,
               icon: const Icon(Icons.filter_alt_off),
               onPressed: () {
                 setState(() {
@@ -374,11 +377,12 @@ class ChatScreenState extends State<ChatScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (list.isEmpty) {
+      final l10n = AppLocalizations.of(context);
       return ListView(
-        children: const [
+        children: [
           Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: Text('Aucun message pour le moment.')),
+            padding: const EdgeInsets.all(32),
+            child: Center(child: Text(l10n.chatEmpty)),
           ),
         ],
       );
@@ -624,6 +628,7 @@ class _ComposerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
@@ -637,7 +642,7 @@ class _ComposerBar extends StatelessWidget {
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
-                  hintText: 'Votre message...',
+                  hintText: l10n.chatMessageHint,
                   filled: true,
                   fillColor: scheme.surfaceContainerHigh,
                   contentPadding: const EdgeInsets.symmetric(

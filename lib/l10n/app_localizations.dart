@@ -633,6 +633,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get navAbout;
+
+  /// No description provided for @navMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get navMessages;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// No description provided for @chatProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat profile'**
+  String get chatProfileTitle;
+
+  /// No description provided for @chatSignOutGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of Google'**
+  String get chatSignOutGoogle;
+
+  /// No description provided for @chatSignInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get chatSignInGoogle;
+
+  /// No description provided for @chatNickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get chatNickname;
+
+  /// No description provided for @chatNicknameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your nickname'**
+  String get chatNicknameHint;
+
+  /// No description provided for @chatAllMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'All messages'**
+  String get chatAllMessages;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get chatEmpty;
+
+  /// No description provided for @chatMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message...'**
+  String get chatMessageHint;
+
+  /// No description provided for @stationChatUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Station ID unavailable for chat.'**
+  String get stationChatUnavailable;
+
+  /// No description provided for @trainNotifActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live tracking · {train}'**
+  String trainNotifActiveTitle(String train);
+
+  /// No description provided for @trainNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Train notification · {train}'**
+  String trainNotifTitle(String train);
+
+  /// No description provided for @trainNotifActiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification updates automatically every 2 minutes with delays and upcoming stops.'**
+  String get trainNotifActiveDesc;
+
+  /// No description provided for @trainNotifInactiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable a live notification to follow upcoming stops, platforms and delays for this train.'**
+  String get trainNotifInactiveDesc;
+
+  /// No description provided for @trainNotifStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking enabled for {train}'**
+  String trainNotifStarted(String train);
+
+  /// No description provided for @trainNotifStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking disabled'**
+  String get trainNotifStopped;
+
+  /// No description provided for @trainLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading train...'**
+  String get trainLoading;
+
+  /// No description provided for @trainNotifStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop notification'**
+  String get trainNotifStop;
+
+  /// No description provided for @trainNotifStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notification'**
+  String get trainNotifStart;
+
+  /// No description provided for @trainArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'This train has arrived at its destination.'**
+  String get trainArrived;
+
+  /// No description provided for @trainUpcomingStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming tracked stops'**
+  String get trainUpcomingStops;
+
+  /// No description provided for @unitFirstClassSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'1st class: {count} seats'**
+  String unitFirstClassSeats(int count);
+
+  /// No description provided for @unitFirstClassCoupe.
+  ///
+  /// In en, this message translates to:
+  /// **'1st coupe: {count}'**
+  String unitFirstClassCoupe(int count);
+
+  /// No description provided for @unitFirstClassStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'1st standing: {count}'**
+  String unitFirstClassStanding(int count);
+
+  /// No description provided for @unitSecondClassSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd class: {count} seats'**
+  String unitSecondClassSeats(int count);
+
+  /// No description provided for @unitSecondClassCoupe.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd coupe: {count}'**
+  String unitSecondClassCoupe(int count);
+
+  /// No description provided for @unitSecondClassStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd standing: {count}'**
+  String unitSecondClassStanding(int count);
+
+  /// No description provided for @unitFirstClassOutlets.
+  ///
+  /// In en, this message translates to:
+  /// **'1st cl. outlets'**
+  String get unitFirstClassOutlets;
+
+  /// No description provided for @unitSecondClassOutlets.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd cl. outlets'**
+  String get unitSecondClassOutlets;
+
+  /// No description provided for @unitToilets.
+  ///
+  /// In en, this message translates to:
+  /// **'Toilets'**
+  String get unitToilets;
+
+  /// No description provided for @unitBikeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike area'**
+  String get unitBikeArea;
+
+  /// No description provided for @unitPrmAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'PRM access'**
+  String get unitPrmAccess;
+
+  /// No description provided for @unitPrioritySeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority seats'**
+  String get unitPrioritySeats;
+
+  /// No description provided for @unitAirConditioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioning'**
+  String get unitAirConditioning;
+
+  /// No description provided for @unitHeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Heating'**
+  String get unitHeating;
+
+  /// No description provided for @unitSemiAutoDoors.
+  ///
+  /// In en, this message translates to:
+  /// **'Semi-auto doors'**
+  String get unitSemiAutoDoors;
+
+  /// No description provided for @unitWalkThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-through'**
+  String get unitWalkThrough;
 }
 
 class _AppLocalizationsDelegate

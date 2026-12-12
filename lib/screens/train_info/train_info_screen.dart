@@ -97,6 +97,7 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final vehicle = _vehicle;
     final title =
         vehicle?.vehicleInfo?.shortName ?? formatTrainName(widget.vehicleId);
@@ -251,7 +252,7 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
                   label: Text('$_chatCount'),
                   child: const Icon(Icons.chat_bubble),
                 ),
-                label: 'Messages',
+                label: l10n.navMessages,
               ),
               NavigationDestination(
                 icon: Badge(
@@ -270,7 +271,7 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
                         : Icons.notifications,
                   ),
                 ),
-                label: 'Notifications',
+                label: l10n.navNotifications,
               ),
             ],
           );
@@ -295,6 +296,7 @@ class _TrainNotifTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final v = vehicle;
@@ -338,8 +340,8 @@ class _TrainNotifTab extends StatelessWidget {
                         Expanded(
                           child: Text(
                             watching
-                                ? 'Suivi actif · $title'
-                                : 'Notification de train · $title',
+                                ? l10n.trainNotifActiveTitle(title)
+                                : l10n.trainNotifTitle(title),
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: watching
@@ -353,8 +355,8 @@ class _TrainNotifTab extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       watching
-                          ? 'La notification est mise à jour automatiquement toutes les 2 minutes avec les retards et les prochains arrêts.'
-                          : 'Activez une notification en direct pour suivre les prochains arrêts, quais et retards de ce train.',
+                          ? l10n.trainNotifActiveDesc
+                          : l10n.trainNotifInactiveDesc,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: watching
                             ? scheme.onPrimaryContainer
@@ -379,8 +381,8 @@ class _TrainNotifTab extends StatelessWidget {
                                   SnackBar(
                                     content: Text(
                                       active
-                                          ? 'Suivi activé pour $title'
-                                          : 'Suivi désactivé',
+                                          ? l10n.trainNotifStarted(title)
+                                          : l10n.trainNotifStopped,
                                     ),
                                   ),
                                 );
@@ -392,10 +394,10 @@ class _TrainNotifTab extends StatelessWidget {
                         ),
                         label: Text(
                           v == null && loading
-                              ? 'Chargement du train...'
+                              ? l10n.trainLoading
                               : watching
-                              ? 'Arrêter la notification'
-                              : 'Activer la notification',
+                              ? l10n.trainNotifStop
+                              : l10n.trainNotifStart,
                         ),
                       ),
                     ),
@@ -407,8 +409,8 @@ class _TrainNotifTab extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 v.hasArrived
-                    ? 'Ce train est arrivé à destination.'
-                    : 'Prochains arrêts suivis',
+                    ? l10n.trainArrived
+                    : l10n.trainUpcomingStops,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -643,6 +645,7 @@ class _StopTimelineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final passed = stop.left;
@@ -982,81 +985,96 @@ void _showUnitDialog(
                 if (unit.seatsFirstClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.airline_seat_recline_extra,
-                    label: '1re classe : ${unit.seatsFirstClass} assises',
+                    label: AppLocalizations.of(context).unitFirstClassSeats(
+                      unit.seatsFirstClass,
+                    ),
                     highlighted: true,
                   ),
                 if (unit.seatsCoupeFirstClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.airline_seat_recline_extra,
-                    label: '1re coupé : ${unit.seatsCoupeFirstClass}',
+                    label: AppLocalizations.of(context).unitFirstClassCoupe(
+                      unit.seatsCoupeFirstClass,
+                    ),
                     highlighted: true,
                   ),
                 if (unit.standingPlacesFirstClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.accessibility_new,
-                    label: '1re debout : ${unit.standingPlacesFirstClass}',
+                    label: AppLocalizations.of(context).unitFirstClassStanding(
+                      unit.standingPlacesFirstClass,
+                    ),
                   ),
                 if (unit.seatsSecondClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.event_seat,
-                    label: '2e classe : ${unit.seatsSecondClass} assises',
+                    label: AppLocalizations.of(context).unitSecondClassSeats(
+                      unit.seatsSecondClass,
+                    ),
                   ),
                 if (unit.seatsCoupeSecondClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.event_seat,
-                    label: '2e coupé : ${unit.seatsCoupeSecondClass}',
+                    label: AppLocalizations.of(context).unitSecondClassCoupe(
+                      unit.seatsCoupeSecondClass,
+                    ),
                   ),
                 if (unit.standingPlacesSecondClass > 0)
                   _UnitFeatureChip(
                     icon: Icons.accessibility_new,
-                    label: '2e debout : ${unit.standingPlacesSecondClass}',
+                    label: AppLocalizations.of(context).unitSecondClassStanding(
+                      unit.standingPlacesSecondClass,
+                    ),
                   ),
                 if (unit.hasFirstClassOutlets)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.power,
-                    label: 'Prises 1re cl.',
+                    label: AppLocalizations.of(context).unitFirstClassOutlets,
                   ),
                 if (unit.hasSecondClassOutlets)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.power,
-                    label: 'Prises 2e cl.',
+                    label: AppLocalizations.of(context).unitSecondClassOutlets,
                   ),
                 if (unit.hasToilets)
-                  const _UnitFeatureChip(icon: Icons.wc, label: 'Toilettes'),
+                  _UnitFeatureChip(
+                    icon: Icons.wc,
+                    label: AppLocalizations.of(context).unitToilets,
+                  ),
                 if (unit.hasBikeSection)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.pedal_bike,
-                    label: 'Espace vélos',
+                    label: AppLocalizations.of(context).unitBikeArea,
                   ),
                 if (unit.hasPrmSection)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.accessible,
-                    label: 'Accès PMR',
+                    label: AppLocalizations.of(context).unitPrmAccess,
                   ),
                 if (unit.hasPriorityPlaces)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.elderly,
-                    label: 'Places prioritaires',
+                    label: AppLocalizations.of(context).unitPrioritySeats,
                   ),
                 if (unit.hasAirco)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.ac_unit,
-                    label: 'Climatisation',
+                    label: AppLocalizations.of(context).unitAirConditioning,
                   ),
                 if (unit.hasHeating)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.thermostat,
-                    label: 'Chauffage',
+                    label: AppLocalizations.of(context).unitHeating,
                   ),
                 if (unit.hasSemiAutomaticInteriorDoors)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.sensor_door,
-                    label: 'Portes semi-auto',
+                    label: AppLocalizations.of(context).unitSemiAutoDoors,
                   ),
                 if (unit.canPassToNextUnit)
-                  const _UnitFeatureChip(
+                  _UnitFeatureChip(
                     icon: Icons.compare_arrows,
-                    label: 'Intercirculation',
+                    label: AppLocalizations.of(context).unitWalkThrough,
                   ),
                 if (unit.lengthInMeter > 0)
                   _UnitFeatureChip(

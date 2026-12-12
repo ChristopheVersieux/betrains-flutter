@@ -311,4 +311,141 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navAbout => 'About';
+
+  @override
+  String get navMessages => 'Messages';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get chatProfileTitle => 'Chat profile';
+
+  @override
+  String get chatSignOutGoogle => 'Sign out of Google';
+
+  @override
+  String get chatSignInGoogle => 'Sign in with Google';
+
+  @override
+  String get chatNickname => 'Nickname';
+
+  @override
+  String get chatNicknameHint => 'Your nickname';
+
+  @override
+  String get chatAllMessages => 'All messages';
+
+  @override
+  String get chatEmpty => 'No messages yet.';
+
+  @override
+  String get chatMessageHint => 'Your message...';
+
+  @override
+  String get stationChatUnavailable => 'Station ID unavailable for chat.';
+
+  @override
+  String trainNotifActiveTitle(String train) {
+    return 'Live tracking · $train';
+  }
+
+  @override
+  String trainNotifTitle(String train) {
+    return 'Train notification · $train';
+  }
+
+  @override
+  String get trainNotifActiveDesc =>
+      'The notification updates automatically every 2 minutes with delays and upcoming stops.';
+
+  @override
+  String get trainNotifInactiveDesc =>
+      'Enable a live notification to follow upcoming stops, platforms and delays for this train.';
+
+  @override
+  String trainNotifStarted(String train) {
+    return 'Tracking enabled for $train';
+  }
+
+  @override
+  String get trainNotifStopped => 'Tracking disabled';
+
+  @override
+  String get trainLoading => 'Loading train...';
+
+  @override
+  String get trainNotifStop => 'Stop notification';
+
+  @override
+  String get trainNotifStart => 'Enable notification';
+
+  @override
+  String get trainArrived => 'This train has arrived at its destination.';
+
+  @override
+  String get trainUpcomingStops => 'Upcoming tracked stops';
+
+  @override
+  String unitFirstClassSeats(int count) {
+    return '1st class: $count seats';
+  }
+
+  @override
+  String unitFirstClassCoupe(int count) {
+    return '1st coupe: $count';
+  }
+
+  @override
+  String unitFirstClassStanding(int count) {
+    return '1st standing: $count';
+  }
+
+  @override
+  String unitSecondClassSeats(int count) {
+    return '2nd class: $count seats';
+  }
+
+  @override
+  String unitSecondClassCoupe(int count) {
+    return '2nd coupe: $count';
+  }
+
+  @override
+  String unitSecondClassStanding(int count) {
+    return '2nd standing: $count';
+  }
+
+  @override
+  String get unitFirstClassOutlets => '1st cl. outlets';
+
+  @override
+  String get unitSecondClassOutlets => '2nd cl. outlets';
+
+  @override
+  String get unitToilets => 'Toilets';
+
+  @override
+  String get unitBikeArea => 'Bike area';
+
+  @override
+  String get unitPrmAccess => 'PRM access';
+
+  @override
+  String get unitPrioritySeats => 'Priority seats';
+
+  @override
+  String get unitAirConditioning => 'Air conditioning';
+
+  @override
+  String get unitHeating => 'Heating';
+
+  @override
+  String get unitSemiAutoDoors => 'Semi-auto doors';
+
+  @override
+  String get unitWalkThrough => 'Walk-through';
 }

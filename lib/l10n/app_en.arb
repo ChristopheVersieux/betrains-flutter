@@ -410,5 +410,60 @@
   "navAbout": "About",
   "@navAbout": {
     "description": "Web navigation: about page"
-  }
+  },
+  "navMessages": "Messages",
+  "navNotifications": "Notifications",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "chatProfileTitle": "Chat profile",
+  "chatSignOutGoogle": "Sign out of Google",
+  "chatSignInGoogle": "Sign in with Google",
+  "chatNickname": "Nickname",
+  "chatNicknameHint": "Your nickname",
+  "chatAllMessages": "All messages",
+  "chatEmpty": "No messages yet.",
+  "chatMessageHint": "Your message...",
+  "stationChatUnavailable": "Station ID unavailable for chat.",
+  "trainNotifActiveTitle": "Live tracking · {train}",
+  "@trainNotifActiveTitle": {
+    "placeholders": { "train": { "type": "String" } }
+  },
+  "trainNotifTitle": "Train notification · {train}",
+  "@trainNotifTitle": {
+    "placeholders": { "train": { "type": "String" } }
+  },
+  "trainNotifActiveDesc": "The notification updates automatically every 2 minutes with delays and upcoming stops.",
+  "trainNotifInactiveDesc": "Enable a live notification to follow upcoming stops, platforms and delays for this train.",
+  "trainNotifStarted": "Tracking enabled for {train}",
+  "@trainNotifStarted": {
+    "placeholders": { "train": { "type": "String" } }
+  },
+  "trainNotifStopped": "Tracking disabled",
+  "trainLoading": "Loading train...",
+  "trainNotifStop": "Stop notification",
+  "trainNotifStart": "Enable notification",
+  "trainArrived": "This train has arrived at its destination.",
+  "trainUpcomingStops": "Upcoming tracked stops",
+  "unitFirstClassSeats": "1st class: {count} seats",
+  "@unitFirstClassSeats": { "placeholders": { "count": { "type": "int" } } },
+  "unitFirstClassCoupe": "1st coupe: {count}",
+  "@unitFirstClassCoupe": { "placeholders": { "count": { "type": "int" } } },
+  "unitFirstClassStanding": "1st standing: {count}",
+  "@unitFirstClassStanding": { "placeholders": { "count": { "type": "int" } } },
+  "unitSecondClassSeats": "2nd class: {count} seats",
+  "@unitSecondClassSeats": { "placeholders": { "count": { "type": "int" } } },
+  "unitSecondClassCoupe": "2nd coupe: {count}",
+  "@unitSecondClassCoupe": { "placeholders": { "count": { "type": "int" } } },
+  "unitSecondClassStanding": "2nd standing: {count}",
+  "@unitSecondClassStanding": { "placeholders": { "count": { "type": "int" } } },
+  "unitFirstClassOutlets": "1st cl. outlets",
+  "unitSecondClassOutlets": "2nd cl. outlets",
+  "unitToilets": "Toilets",
+  "unitBikeArea": "Bike area",
+  "unitPrmAccess": "PRM access",
+  "unitPrioritySeats": "Priority seats",
+  "unitAirConditioning": "Air conditioning",
+  "unitHeating": "Heating",
+  "unitSemiAutoDoors": "Semi-auto doors",
+  "unitWalkThrough": "Walk-through"
 }

@@ -123,7 +123,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get navChat => 'Chat';
 
   @override
-  String get navNotifications => 'Notificaties';
+  String get navNotifications => 'Meldingen';
 
   @override
   String get navClosest => 'Dichtste station';
@@ -311,4 +311,142 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get navAbout => 'Over';
+
+  @override
+  String get navMessages => 'Berichten';
+
+  @override
+  String get actionCancel => 'Annuleren';
+
+  @override
+  String get actionSave => 'Opslaan';
+
+  @override
+  String get chatProfileTitle => 'Chatprofiel';
+
+  @override
+  String get chatSignOutGoogle => 'Afmelden bij Google';
+
+  @override
+  String get chatSignInGoogle => 'Aanmelden met Google';
+
+  @override
+  String get chatNickname => 'Bijnaam';
+
+  @override
+  String get chatNicknameHint => 'Je bijnaam';
+
+  @override
+  String get chatAllMessages => 'Alle berichten';
+
+  @override
+  String get chatEmpty => 'Nog geen berichten.';
+
+  @override
+  String get chatMessageHint => 'Je bericht...';
+
+  @override
+  String get stationChatUnavailable =>
+      'Stations-ID niet beschikbaar voor chat.';
+
+  @override
+  String trainNotifActiveTitle(String train) {
+    return 'Live volgen · $train';
+  }
+
+  @override
+  String trainNotifTitle(String train) {
+    return 'Treinmelding · $train';
+  }
+
+  @override
+  String get trainNotifActiveDesc =>
+      'De melding wordt elke 2 minuten automatisch bijgewerkt met vertragingen en volgende haltes.';
+
+  @override
+  String get trainNotifInactiveDesc =>
+      'Schakel een livemelding in om de volgende haltes, perrons en vertragingen van deze trein te volgen.';
+
+  @override
+  String trainNotifStarted(String train) {
+    return 'Volgen ingeschakeld voor $train';
+  }
+
+  @override
+  String get trainNotifStopped => 'Volgen uitgeschakeld';
+
+  @override
+  String get trainLoading => 'Trein laden...';
+
+  @override
+  String get trainNotifStop => 'Melding stoppen';
+
+  @override
+  String get trainNotifStart => 'Melding inschakelen';
+
+  @override
+  String get trainArrived => 'Deze trein is aangekomen op zijn bestemming.';
+
+  @override
+  String get trainUpcomingStops => 'Volgende gevolgde haltes';
+
+  @override
+  String unitFirstClassSeats(int count) {
+    return '1e klas: $count zitplaatsen';
+  }
+
+  @override
+  String unitFirstClassCoupe(int count) {
+    return '1e coupé: $count';
+  }
+
+  @override
+  String unitFirstClassStanding(int count) {
+    return '1e staanplaatsen: $count';
+  }
+
+  @override
+  String unitSecondClassSeats(int count) {
+    return '2e klas: $count zitplaatsen';
+  }
+
+  @override
+  String unitSecondClassCoupe(int count) {
+    return '2e coupé: $count';
+  }
+
+  @override
+  String unitSecondClassStanding(int count) {
+    return '2e staanplaatsen: $count';
+  }
+
+  @override
+  String get unitFirstClassOutlets => 'Stopcontacten 1e kl.';
+
+  @override
+  String get unitSecondClassOutlets => 'Stopcontacten 2e kl.';
+
+  @override
+  String get unitToilets => 'Toiletten';
+
+  @override
+  String get unitBikeArea => 'Fietsruimte';
+
+  @override
+  String get unitPrmAccess => 'PBM-toegang';
+
+  @override
+  String get unitPrioritySeats => 'Voorrangsstoelen';
+
+  @override
+  String get unitAirConditioning => 'Airconditioning';
+
+  @override
+  String get unitHeating => 'Verwarming';
+
+  @override
+  String get unitSemiAutoDoors => 'Halfautomatische deuren';
+
+  @override
+  String get unitWalkThrough => 'Doorloop';
 }
