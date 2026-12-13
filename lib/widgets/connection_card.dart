@@ -301,7 +301,19 @@ class _Details extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 12,
+                  endIndent: 12,
+                  color: scheme.outlineVariant.withValues(alpha: 0.45),
+                ),
+              children[i],
+            ],
+          ],
         ),
       ),
     );
