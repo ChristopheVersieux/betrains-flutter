@@ -181,7 +181,7 @@ void main() {
     expect(find.text('Mouscron'), findsWidgets);
     expect(find.byIcon(Icons.chevron_left), findsOneWidget);
     expect(find.byIcon(Icons.chevron_right), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(SegmentedButton<int>), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);
   });
 

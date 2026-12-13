@@ -318,74 +318,9 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
 
     final boardTab = RefreshIndicator(
       onRefresh: _load,
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: hasPhoto ? 240 : null,
-            actions: appBarActions,
-            foregroundColor: hasPhoto ? Colors.white : null,
-            flexibleSpace: hasPhoto
-                ? FlexibleSpaceBar(
-                    title: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    background: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          photoUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0x99000000),
-                                Color(0x22000000),
-                                Color(0xCC000000),
-                              ],
-                              stops: [0.0, 0.45, 1.0],
-                            ),
-                          ),
-                        ),
-                        if (_photoState.isPending && stationId != null)
-                          Positioned.fill(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.translucent,
-                              onTap: () =>
-                                  _showValidateDialog(stationId, name),
-                            ),
-                          ),
-                        if (_photoState.isPending && stationId != null)
-                          Positioned(
-                            right: 16,
-                            bottom: 16,
-                            child: ActionChip(
-                              avatar: const Icon(
-                                Icons.verified_user_outlined,
-                                size: 16,
-                              ),
-                              label: Text(l10n.stationPhotoPendingChip),
-                              onPressed: () =>
-                                  _showValidateDialog(stationId, name),
-                            ),
-                          ),
-                      ],
-                    ),
-                  )
-                : null,
-            title: hasPhoto ? null : Text(name),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            sliver: SliverList.list(
-              children: [
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
                 if (!hasPhoto && stationId != null && stationId.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -440,9 +375,6 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
                         ),
                       ),
                     ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -472,50 +404,157 @@ class _StationBoardScreenState extends State<StationBoardScreen> {
             ),
           );
 
-    return Scaffold(
-      appBar: _tabIndex == 0
-          ? null
-          : AppBar(
-              backgroundColor:
-                  Theme.of(context).colorScheme.surfaceContainerLow,
-              scrolledUnderElevation: 0,
-              title: Text(l10n.navMessages),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(1),
-                child: Divider(
-                  height: 1,
-                  thickness: 0.5,
-                  color: Theme.of(context).colorScheme.outlineVariant,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+
+    final Widget header = hasPhoto
+        ? SizedBox(
+            height: 200,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
+                  photoUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
-              ),
-              actions: [
-                if (_chatKey.currentState != null)
-                  _chatKey.currentState!.buildProfileButton(),
-                ...appBarActions,
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x99000000),
+                        Color(0x22000000),
+                        Color(0xCC000000),
+                      ],
+                      stops: [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+                if (_photoState.isPending && stationId != null)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () => _showValidateDialog(stationId, name),
+                    ),
+                  ),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            if (canPop) const BackButton(color: Colors.white),
+                            const Spacer(),
+                            if (_tabIndex == 1 && _chatKey.currentState != null)
+                              Theme(
+                                data: theme.copyWith(
+                                  iconTheme: const IconThemeData(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                child: _chatKey.currentState!
+                                    .buildProfileButton(),
+                              ),
+                            IconTheme(
+                              data: const IconThemeData(color: Colors.white),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: appBarActions,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_photoState.isPending && stationId != null)
+                  Positioned(
+                    right: 16,
+                    bottom: 12,
+                    child: ActionChip(
+                      avatar: const Icon(
+                        Icons.verified_user_outlined,
+                        size: 16,
+                      ),
+                      label: Text(l10n.stationPhotoPendingChip),
+                      onPressed: () => _showValidateDialog(stationId, name),
+                    ),
+                  ),
               ],
             ),
-      body: IndexedStack(index: _tabIndex, children: [boardTab, chatTab]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (i) => setState(() => _tabIndex = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.departure_board_outlined),
-            selectedIcon: const Icon(Icons.departure_board),
-            label: l10n.stationDepartures,
+          )
+        : AppBar(
+            title: Text(name),
+            actions: [
+              if (_tabIndex == 1 && _chatKey.currentState != null)
+                _chatKey.currentState!.buildProfileButton(),
+              ...appBarActions,
+            ],
+          );
+
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: SegmentedButton<int>(
+              showSelectedIcon: false,
+              selected: {_tabIndex},
+              onSelectionChanged: (s) => setState(() => _tabIndex = s.first),
+              style: SegmentedButton.styleFrom(
+                visualDensity: VisualDensity.comfortable,
+                selectedBackgroundColor: scheme.primaryContainer,
+                selectedForegroundColor: scheme.onPrimaryContainer,
+              ),
+              segments: [
+                ButtonSegment<int>(
+                  value: 0,
+                  icon: const Icon(Icons.departure_board_outlined, size: 18),
+                  label: Text(
+                    l10n.stationDepartures,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                ButtonSegment<int>(
+                  value: 1,
+                  icon: Badge(
+                    isLabelVisible: _chatCount > 0,
+                    label: Text('$_chatCount'),
+                    child: const Icon(Icons.chat_bubble_outline, size: 18),
+                  ),
+                  label: Text(
+                    l10n.navMessages,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _chatCount > 0,
-              label: Text('$_chatCount'),
-              child: const Icon(Icons.chat_bubble_outline),
+          Expanded(
+            child: IndexedStack(
+              index: _tabIndex,
+              children: [boardTab, chatTab],
             ),
-            selectedIcon: Badge(
-              isLabelVisible: _chatCount > 0,
-              label: Text('$_chatCount'),
-              child: const Icon(Icons.chat_bubble),
-            ),
-            label: l10n.navMessages,
           ),
         ],
       ),
