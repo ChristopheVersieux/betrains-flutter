@@ -140,5 +140,15 @@
   "stationPhotoValidateDesc": "Cette photo montre-t-elle bien la gare de {station} ? Actuellement {votes}/3 validations — après 3 validations, elle sera affichée en clair pour tous.",
   "stationPhotoApprove": "Valider",
   "stationPhotoReject": "Signaler",
-  "stationPhotoAlreadyVoted": "Vous avez déjà voté pour cette photo ({votes}/3)."
+  "stationPhotoAlreadyVoted": "Vous avez déjà voté pour cette photo ({votes}/3).",
+  "webDate": "Date",
+  "webTime": "Heure",
+  "trafficAll": "Tout",
+  "trafficRefresh": "Actualiser",
+  "trafficReadMore": "Lire la suite",
+  "webDatePrev": "Jour précédent (-1 j)",
+  "webDateNext": "Jour suivant (+1 j)",
+  "webTimePrev": "15 minutes plus tôt",
+  "webTimeNext": "15 minutes plus tard",
+  "unitCarTitle": "Voiture {index}/{total}"
 }

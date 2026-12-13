@@ -140,5 +140,15 @@
   "stationPhotoValidateDesc": "Toont deze foto duidelijk het station van {station}? Momenteel {votes}/3 goedkeuringen — na 3 goedkeuringen wordt ze voor iedereen zichtbaar.",
   "stationPhotoApprove": "Goedkeuren",
   "stationPhotoReject": "Melden",
-  "stationPhotoAlreadyVoted": "Je hebt al gestemd voor deze foto ({votes}/3)."
+  "stationPhotoAlreadyVoted": "Je hebt al gestemd voor deze foto ({votes}/3).",
+  "webDate": "Datum",
+  "webTime": "Tijd",
+  "trafficAll": "Alles",
+  "trafficRefresh": "Vernieuwen",
+  "trafficReadMore": "Meer lezen",
+  "webDatePrev": "Vorige dag (-1 d)",
+  "webDateNext": "Volgende dag (+1 d)",
+  "webTimePrev": "15 minuten vroeger",
+  "webTimeNext": "15 minuten later",
+  "unitCarTitle": "Rijtuig {index}/{total}"
 }

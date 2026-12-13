@@ -106,190 +106,223 @@ class _TrainInfoScreenState extends State<TrainInfoScreen> {
         : widget.vehicleId;
 
     final hasMap = vehicle != null && _hasMapPoints(vehicle.stops);
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final trainTab = RefreshIndicator(
       onRefresh: _load,
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            expandedHeight: hasMap ? 240 : null,
-            foregroundColor: hasMap ? Colors.white : null,
-            actions: [
-              FavoriteButton(item: FavoriteItem.train(favoriteId)),
-            ],
-            flexibleSpace: hasMap
-                ? FlexibleSpaceBar(
-                    title: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    background: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        _RouteMapCard(stops: vehicle.stops, hero: true),
-                        const IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0x99000000),
-                                  Color(0x11000000),
-                                  Color(0xCC000000),
-                                ],
-                                stops: [0.0, 0.45, 1.0],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : null,
-            title: hasMap ? null : Text(title),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            sliver: SliverList.list(
-              children: [
-                if (_loading && vehicle == null)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                if (_error != null) ErrorCard(error: _error!, onRetry: _load),
-                if (vehicle != null) ...[
-                  if (vehicle.alerts.isNotEmpty) ...[
-                    _AlertsCard(alerts: vehicle.alerts),
-                    const SizedBox(height: 12),
-                  ],
-                  if (_composition != null) ...[
-                    _CompositionStrip(composition: _composition!),
-                    const SizedBox(height: 12),
-                  ],
-                  for (var i = 0; i < vehicle.stops.length; i++)
-                    _StopTimelineTile(
-                      stop: vehicle.stops[i],
-                      position: SegmentPosition.of(i, vehicle.stops.length),
-                      isFirst: i == 0,
-                      isLast: i == vehicle.stops.length - 1,
-                      onTap: () => StationBoardScreen.open(
-                        context,
-                        stationId: vehicle.stops[i].stationInfo?.id,
-                        stationName: vehicle.stops[i].station,
-                        dateTime: vehicle.stops[i].time,
-                      ),
-                    ),
-                ],
-              ],
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          if (_loading && vehicle == null)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
             ),
-          ),
+          if (_error != null) ErrorCard(error: _error!, onRetry: _load),
+          if (vehicle != null) ...[
+            if (vehicle.alerts.isNotEmpty) ...[
+              _AlertsCard(alerts: vehicle.alerts),
+              const SizedBox(height: 12),
+            ],
+            if (_composition != null) ...[
+              _CompositionStrip(composition: _composition!),
+              const SizedBox(height: 12),
+            ],
+            for (var i = 0; i < vehicle.stops.length; i++)
+              _StopTimelineTile(
+                stop: vehicle.stops[i],
+                position: SegmentPosition.of(i, vehicle.stops.length),
+                isFirst: i == 0,
+                isLast: i == vehicle.stops.length - 1,
+                onTap: () => StationBoardScreen.open(
+                  context,
+                  stationId: vehicle.stops[i].stationInfo?.id,
+                  stationName: vehicle.stops[i].station,
+                  dateTime: vehicle.stops[i].time,
+                ),
+              ),
+          ],
         ],
       ),
     );
 
-    return Scaffold(
-      appBar: _tabIndex == 0
-          ? null
-          : AppBar(
-              backgroundColor: _tabIndex == 1
-                  ? Theme.of(context).colorScheme.surfaceContainerLow
-                  : null,
-              scrolledUnderElevation: _tabIndex == 1 ? 0 : null,
-              title: _tabIndex == 1 ? Text(l10n.navMessages) : Text(title),
-              bottom: _tabIndex == 1
-                  ? PreferredSize(
-                      preferredSize: const Size.fromHeight(1),
-                      child: Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: Theme.of(context).colorScheme.outlineVariant,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    final Widget header = hasMap
+        ? SizedBox(
+            height: 200,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _RouteMapCard(stops: vehicle.stops, hero: true),
+                const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x99000000),
+                          Color(0x11000000),
+                          Color(0xCC000000),
+                        ],
+                        stops: [0.0, 0.45, 1.0],
                       ),
-                    )
-                  : null,
-              actions: [
-                if (_tabIndex == 1 && _chatKey.currentState != null)
-                  _chatKey.currentState!.buildProfileButton(),
-                FavoriteButton(item: FavoriteItem.train(favoriteId)),
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            if (canPop)
+                              const BackButton(color: Colors.white),
+                            const Spacer(),
+                            if (_tabIndex == 1 && _chatKey.currentState != null)
+                              Theme(
+                                data: theme.copyWith(
+                                  iconTheme: const IconThemeData(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                child: _chatKey.currentState!
+                                    .buildProfileButton(),
+                              ),
+                            IconTheme(
+                              data: const IconThemeData(color: Colors.white),
+                              child: FavoriteButton(
+                                item: FavoriteItem.train(favoriteId),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
-      body: IndexedStack(
-        index: _tabIndex,
-        children: [
-          trainTab,
-          ChatScreen(
-            key: _chatKey,
-            embedded: true,
-            showEmbeddedHeader: false,
-            roomId: favoriteId.replaceFirst('BE.NMBS.', ''),
-            roomTitle: title,
-            onMessageCountChanged: (count) {
-              if (mounted && _chatCount != count) {
-                setState(() => _chatCount = count);
-              }
-            },
-            onProfileChanged: (_) {
-              if (mounted) setState(() {});
-            },
-          ),
-          _TrainNotifTab(
-            vehicleId: favoriteId,
-            title: title,
-            vehicle: vehicle,
-            loading: _loading,
-          ),
-        ],
-      ),
-      bottomNavigationBar: ListenableBuilder(
-        listenable: TrainWatchService.instance,
-        builder: (context, _) {
-          final watching = TrainWatchService.instance.isWatching(favoriteId);
-          return NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (i) => setState(() => _tabIndex = i),
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.train_outlined),
-                selectedIcon: const Icon(Icons.train),
-                label: title,
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: _chatCount > 0,
-                  label: Text('$_chatCount'),
-                  child: const Icon(Icons.chat_bubble_outline),
-                ),
-                selectedIcon: Badge(
-                  isLabelVisible: _chatCount > 0,
-                  label: Text('$_chatCount'),
-                  child: const Icon(Icons.chat_bubble),
-                ),
-                label: l10n.navMessages,
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: watching,
-                  child: Icon(
-                    watching
-                        ? Icons.notifications_active_outlined
-                        : Icons.notifications_none,
-                  ),
-                ),
-                selectedIcon: Badge(
-                  isLabelVisible: watching,
-                  child: Icon(
-                    watching
-                        ? Icons.notifications_active
-                        : Icons.notifications,
-                  ),
-                ),
-                label: l10n.navNotifications,
-              ),
+          )
+        : AppBar(
+            title: Text(title),
+            actions: [
+              if (_tabIndex == 1 && _chatKey.currentState != null)
+                _chatKey.currentState!.buildProfileButton(),
+              FavoriteButton(item: FavoriteItem.train(favoriteId)),
             ],
           );
-        },
+
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: ListenableBuilder(
+              listenable: TrainWatchService.instance,
+              builder: (context, _) {
+                final watching = TrainWatchService.instance.isWatching(
+                  favoriteId,
+                );
+                return SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  selected: {_tabIndex},
+                  onSelectionChanged: (s) => setState(() => _tabIndex = s.first),
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.comfortable,
+                    selectedBackgroundColor: scheme.primaryContainer,
+                    selectedForegroundColor: scheme.onPrimaryContainer,
+                  ),
+                  segments: [
+                    ButtonSegment<int>(
+                      value: 0,
+                      icon: const Icon(Icons.train_outlined, size: 18),
+                      label: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ButtonSegment<int>(
+                      value: 1,
+                      icon: Badge(
+                        isLabelVisible: _chatCount > 0,
+                        label: Text('$_chatCount'),
+                        child: const Icon(Icons.chat_bubble_outline, size: 18),
+                      ),
+                      label: Text(
+                        l10n.navMessages,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ButtonSegment<int>(
+                      value: 2,
+                      icon: Badge(
+                        isLabelVisible: watching,
+                        child: Icon(
+                          watching
+                              ? Icons.notifications_active
+                              : Icons.notifications_none,
+                          size: 18,
+                        ),
+                      ),
+                      label: Text(
+                        l10n.navNotifications,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          Expanded(
+            child: IndexedStack(
+              index: _tabIndex,
+              children: [
+                trainTab,
+                ChatScreen(
+                  key: _chatKey,
+                  embedded: true,
+                  showEmbeddedHeader: false,
+                  roomId: favoriteId.replaceFirst('BE.NMBS.', ''),
+                  roomTitle: title,
+                  onMessageCountChanged: (count) {
+                    if (mounted && _chatCount != count) {
+                      setState(() => _chatCount = count);
+                    }
+                  },
+                  onProfileChanged: (_) {
+                    if (mounted) setState(() {});
+                  },
+                ),
+                _TrainNotifTab(
+                  vehicleId: favoriteId,
+                  title: title,
+                  vehicle: vehicle,
+                  loading: _loading,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -553,7 +586,7 @@ class _CompositionStrip extends StatelessWidget {
                   ].where((s) => s.isNotEmpty).join(' ');
                   return InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => _showUnitDialog(context, u, i, units.length),
+                    onTap: () => _showUnitDialog(context, units, i),
                     child: Stack(
                       children: [
                         Container(
@@ -568,7 +601,7 @@ class _CompositionStrip extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               SizedBox(
                                 height: 44,
@@ -584,7 +617,7 @@ class _CompositionStrip extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 6),
                               Text(
                                 label,
                                 style: theme.textTheme.labelMedium?.copyWith(
@@ -592,16 +625,19 @@ class _CompositionStrip extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (u.hasBikeSection)
-                                    const Icon(Icons.pedal_bike, size: 14),
-                                  if (u.hasPrmSection)
-                                    const Icon(Icons.accessible, size: 14),
-                                  if (u.hasToilets)
-                                    const Icon(Icons.wc, size: 14),
-                                ],
+                              SizedBox(
+                                height: 16,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (u.hasBikeSection)
+                                      const Icon(Icons.pedal_bike, size: 14),
+                                    if (u.hasPrmSection)
+                                      const Icon(Icons.accessible, size: 14),
+                                    if (u.hasToilets)
+                                      const Icon(Icons.wc, size: 14),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -659,7 +695,6 @@ class _StopTimelineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final passed = stop.left;
@@ -869,12 +904,11 @@ class _RouteMapCardState extends State<_RouteMapCard> {
         ? mapped[lastLeftIndex].$2
         : (mapped.isNotEmpty ? mapped.first.$2 : null);
 
-    final map = ColoredBox(
-      color: isDark ? const Color(0xFF191C20) : const Color(0xFFF2F3F5),
-      child: AnimatedOpacity(
-        opacity: _ready ? 1 : 0,
-        duration: const Duration(milliseconds: 220),
-        child: IgnorePointer(
+    final bgColor = isDark ? const Color(0xFF191C20) : const Color(0xFFF2F3F5);
+    final Widget map = Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
           child: GoogleMap(
             initialCameraPosition: CameraPosition(target: center, zoom: 9),
             style: isDark ? _minimalDarkStyle : _minimalLightStyle,
@@ -898,33 +932,33 @@ class _RouteMapCardState extends State<_RouteMapCard> {
               await Future<void>.delayed(const Duration(milliseconds: 80));
               if (mounted) setState(() => _ready = true);
             },
-        polylines: {
-          if (passedPoints.length >= 2)
-            Polyline(
-              polylineId: const PolylineId('passed'),
-              points: passedPoints,
-              width: 4,
-              color: scheme.outline.withValues(alpha: 0.7),
-            ),
-          if (upcomingPoints.length >= 2)
-            Polyline(
-              polylineId: const PolylineId('upcoming'),
-              points: upcomingPoints,
-              width: 5,
-              color: scheme.primary,
-            ),
-        },
-        circles: {
-          for (var i = 0; i < mapped.length; i++)
-            Circle(
-              circleId: CircleId('stop_$i'),
-              center: mapped[i].$2,
-              radius: (i == 0 || i == mapped.length - 1) ? 1100 : 550,
-              fillColor: mapped[i].$1.left ? scheme.outline : scheme.primary,
-              strokeColor: Colors.white,
-              strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
-            ),
-        },
+            polylines: {
+              if (passedPoints.length >= 2)
+                Polyline(
+                  polylineId: const PolylineId('passed'),
+                  points: passedPoints,
+                  width: 4,
+                  color: scheme.outline.withValues(alpha: 0.7),
+                ),
+              if (upcomingPoints.length >= 2)
+                Polyline(
+                  polylineId: const PolylineId('upcoming'),
+                  points: upcomingPoints,
+                  width: 5,
+                  color: scheme.primary,
+                ),
+            },
+            circles: {
+              for (var i = 0; i < mapped.length; i++)
+                Circle(
+                  circleId: CircleId('stop_$i'),
+                  center: mapped[i].$2,
+                  radius: (i == 0 || i == mapped.length - 1) ? 1100 : 550,
+                  fillColor: mapped[i].$1.left ? scheme.outline : scheme.primary,
+                  strokeColor: Colors.white,
+                  strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
+                ),
+            },
             markers: {
               if (trainPosition != null)
                 Marker(
@@ -937,7 +971,14 @@ class _RouteMapCardState extends State<_RouteMapCard> {
             },
           ),
         ),
-      ),
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _ready ? 0 : 1,
+            duration: const Duration(milliseconds: 220),
+            child: ColoredBox(color: bgColor),
+          ),
+        ),
+      ],
     );
 
     if (widget.hero) return map;
@@ -950,198 +991,242 @@ class _RouteMapCardState extends State<_RouteMapCard> {
 
 void _showUnitDialog(
   BuildContext context,
-  CompositionUnit unit,
-  int index,
-  int total,
+  List<CompositionUnit> units,
+  int initialIndex,
 ) {
-  final theme = Theme.of(context);
-  final scheme = theme.colorScheme;
-  final label = [
-    unit.materialType.parentType,
-    unit.materialType.subType,
-  ].where((s) => s.isNotEmpty).join(' ');
-
   showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
+    builder: (ctx) => _UnitDialog(units: units, initialIndex: initialIndex),
+  );
+}
+
+class _UnitDialog extends StatefulWidget {
+  const _UnitDialog({required this.units, required this.initialIndex});
+
+  final List<CompositionUnit> units;
+  final int initialIndex;
+
+  @override
+  State<_UnitDialog> createState() => _UnitDialogState();
+}
+
+class _UnitDialogState extends State<_UnitDialog> {
+  late int _index = widget.initialIndex.clamp(0, widget.units.length - 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final unit = widget.units[_index];
+    final label = [
+      unit.materialType.parentType,
+      unit.materialType.subType,
+    ].where((s) => s.isNotEmpty).join(' ');
+
+    final capacityChips = <Widget>[
+      if (unit.seatsFirstClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.airline_seat_recline_extra,
+          label: l10n.unitFirstClassSeats(unit.seatsFirstClass),
+          highlighted: true,
+        ),
+      if (unit.seatsCoupeFirstClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.airline_seat_recline_extra,
+          label: l10n.unitFirstClassCoupe(unit.seatsCoupeFirstClass),
+          highlighted: true,
+        ),
+      if (unit.standingPlacesFirstClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.accessibility_new,
+          label: l10n.unitFirstClassStanding(unit.standingPlacesFirstClass),
+          highlighted: true,
+        ),
+      if (unit.seatsSecondClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.event_seat,
+          label: l10n.unitSecondClassSeats(unit.seatsSecondClass),
+        ),
+      if (unit.seatsCoupeSecondClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.event_seat,
+          label: l10n.unitSecondClassCoupe(unit.seatsCoupeSecondClass),
+        ),
+      if (unit.standingPlacesSecondClass > 0)
+        _UnitFeatureChip(
+          icon: Icons.accessibility_new,
+          label: l10n.unitSecondClassStanding(unit.standingPlacesSecondClass),
+        ),
+    ];
+
+    final amenityChips = <Widget>[
+      if (unit.hasFirstClassOutlets)
+        _UnitFeatureChip(icon: Icons.power, label: l10n.unitFirstClassOutlets),
+      if (unit.hasSecondClassOutlets)
+        _UnitFeatureChip(icon: Icons.power, label: l10n.unitSecondClassOutlets),
+      if (unit.hasToilets)
+        _UnitFeatureChip(icon: Icons.wc, label: l10n.unitToilets),
+      if (unit.hasBikeSection)
+        _UnitFeatureChip(icon: Icons.pedal_bike, label: l10n.unitBikeArea),
+      if (unit.hasPrmSection)
+        _UnitFeatureChip(icon: Icons.accessible, label: l10n.unitPrmAccess),
+      if (unit.hasPriorityPlaces)
+        _UnitFeatureChip(icon: Icons.elderly, label: l10n.unitPrioritySeats),
+      if (unit.hasAirco)
+        _UnitFeatureChip(icon: Icons.ac_unit, label: l10n.unitAirConditioning),
+      if (unit.hasHeating)
+        _UnitFeatureChip(icon: Icons.thermostat, label: l10n.unitHeating),
+      if (unit.hasSemiAutomaticInteriorDoors)
+        _UnitFeatureChip(icon: Icons.sensor_door, label: l10n.unitSemiAutoDoors),
+      if (unit.canPassToNextUnit)
+        _UnitFeatureChip(icon: Icons.compare_arrows, label: l10n.unitWalkThrough),
+    ];
+
+    final specs = <String>[
+      if (unit.lengthInMeter > 0) '${unit.lengthInMeter} m',
+      if (unit.materialNumber.isNotEmpty) 'N° ${unit.materialNumber}',
+      if (unit.tractionType.isNotEmpty) unit.tractionType,
+      if (unit.materialType.orientation.isNotEmpty)
+        unit.materialType.orientation,
+    ];
+
+    return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Voiture ${index + 1}/$total',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  if (widget.units.length > 1) ...[
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _index > 0
+                          ? () => setState(() => _index--)
+                          : null,
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _index < widget.units.length - 1
+                          ? () => setState(() => _index++)
+                          : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Expanded(
+                    child: Text(
+                      l10n.unitCarTitle(_index + 1, widget.units.length),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (label.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        label,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
               ),
-            ),
-          ),
-          if (label.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: scheme.onPrimaryContainer,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(height: 12),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        height: 96,
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: scheme.outlineVariant.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned(
+                              left: 20,
+                              right: 20,
+                              bottom: 16,
+                              child: Container(
+                                height: 2,
+                                color: scheme.outlineVariant.withValues(
+                                  alpha: 0.5,
+                                ),
+                              ),
+                            ),
+                            TrainUnitImage(
+                              unit: unit,
+                              scale: 0.78,
+                              errorWidget: const Icon(Icons.train, size: 42),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (capacityChips.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Wrap(spacing: 8, runSpacing: 8, children: capacityChips),
+                      ],
+                      if (amenityChips.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 8, runSpacing: 8, children: amenityChips),
+                      ],
+                      if (specs.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Divider(
+                          height: 1,
+                          color: scheme.outlineVariant.withValues(alpha: 0.4),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          specs.join(' · '),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              height: 80,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              alignment: Alignment.center,
-              child: TrainUnitImage(
-                unit: unit,
-                scale: 0.65,
-                errorWidget: const Icon(Icons.train, size: 40),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (unit.seatsFirstClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.airline_seat_recline_extra,
-                    label: AppLocalizations.of(context).unitFirstClassSeats(
-                      unit.seatsFirstClass,
-                    ),
-                    highlighted: true,
-                  ),
-                if (unit.seatsCoupeFirstClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.airline_seat_recline_extra,
-                    label: AppLocalizations.of(context).unitFirstClassCoupe(
-                      unit.seatsCoupeFirstClass,
-                    ),
-                    highlighted: true,
-                  ),
-                if (unit.standingPlacesFirstClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.accessibility_new,
-                    label: AppLocalizations.of(context).unitFirstClassStanding(
-                      unit.standingPlacesFirstClass,
-                    ),
-                  ),
-                if (unit.seatsSecondClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.event_seat,
-                    label: AppLocalizations.of(context).unitSecondClassSeats(
-                      unit.seatsSecondClass,
-                    ),
-                  ),
-                if (unit.seatsCoupeSecondClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.event_seat,
-                    label: AppLocalizations.of(context).unitSecondClassCoupe(
-                      unit.seatsCoupeSecondClass,
-                    ),
-                  ),
-                if (unit.standingPlacesSecondClass > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.accessibility_new,
-                    label: AppLocalizations.of(context).unitSecondClassStanding(
-                      unit.standingPlacesSecondClass,
-                    ),
-                  ),
-                if (unit.hasFirstClassOutlets)
-                  _UnitFeatureChip(
-                    icon: Icons.power,
-                    label: AppLocalizations.of(context).unitFirstClassOutlets,
-                  ),
-                if (unit.hasSecondClassOutlets)
-                  _UnitFeatureChip(
-                    icon: Icons.power,
-                    label: AppLocalizations.of(context).unitSecondClassOutlets,
-                  ),
-                if (unit.hasToilets)
-                  _UnitFeatureChip(
-                    icon: Icons.wc,
-                    label: AppLocalizations.of(context).unitToilets,
-                  ),
-                if (unit.hasBikeSection)
-                  _UnitFeatureChip(
-                    icon: Icons.pedal_bike,
-                    label: AppLocalizations.of(context).unitBikeArea,
-                  ),
-                if (unit.hasPrmSection)
-                  _UnitFeatureChip(
-                    icon: Icons.accessible,
-                    label: AppLocalizations.of(context).unitPrmAccess,
-                  ),
-                if (unit.hasPriorityPlaces)
-                  _UnitFeatureChip(
-                    icon: Icons.elderly,
-                    label: AppLocalizations.of(context).unitPrioritySeats,
-                  ),
-                if (unit.hasAirco)
-                  _UnitFeatureChip(
-                    icon: Icons.ac_unit,
-                    label: AppLocalizations.of(context).unitAirConditioning,
-                  ),
-                if (unit.hasHeating)
-                  _UnitFeatureChip(
-                    icon: Icons.thermostat,
-                    label: AppLocalizations.of(context).unitHeating,
-                  ),
-                if (unit.hasSemiAutomaticInteriorDoors)
-                  _UnitFeatureChip(
-                    icon: Icons.sensor_door,
-                    label: AppLocalizations.of(context).unitSemiAutoDoors,
-                  ),
-                if (unit.canPassToNextUnit)
-                  _UnitFeatureChip(
-                    icon: Icons.compare_arrows,
-                    label: AppLocalizations.of(context).unitWalkThrough,
-                  ),
-                if (unit.lengthInMeter > 0)
-                  _UnitFeatureChip(
-                    icon: Icons.straighten,
-                    label: '${unit.lengthInMeter} m',
-                  ),
-                if (unit.materialNumber.isNotEmpty)
-                  _UnitFeatureChip(
-                    icon: Icons.tag,
-                    label: 'N° ${unit.materialNumber}',
-                  ),
-                if (unit.tractionType.isNotEmpty)
-                  _UnitFeatureChip(
-                    icon: Icons.bolt,
-                    label: unit.tractionType,
-                  ),
-                if (unit.materialType.orientation.isNotEmpty)
-                  _UnitFeatureChip(
-                    icon: Icons.swap_horiz,
-                    label: unit.materialType.orientation,
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(),
-          child: Text(AppLocalizations.of(context).ok),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 class _UnitFeatureChip extends StatelessWidget {

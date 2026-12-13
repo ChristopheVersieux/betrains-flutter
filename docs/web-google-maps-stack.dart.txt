@@ -1,0 +1,99 @@
+    final Widget map = Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          child: GoogleMap(
+            initialCameraPosition: CameraPosition(target: center, zoom: 9),
+            style: isDark ? _minimalDarkStyle : _minimalLightStyle,
+            scrollGesturesEnabled: false,
+            zoomGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            rotateGesturesEnabled: false,
+            zoomControlsEnabled: false,
+            myLocationButtonEnabled: false,
+            mapToolbarEnabled: false,
+            compassEnabled: false,
+            // Web: no camera buttons, no gestures (the card is a preview).
+            webCameraControlEnabled: false,
+            webGestureHandling: WebGestureHandling.none,
+            onMapCreated: (controller) async {
+              if (points.length >= 2) {
+                await Future<void>.delayed(const Duration(milliseconds: 120));
+                try {
+                  await controller.moveCamera(
+                    CameraUpdate.newLatLngBounds(bounds, 36),
+                  );
+                } catch (_) {}
+              }
+              await Future<void>.delayed(const Duration(milliseconds: 80));
+              if (mounted) setState(() => _ready = true);
+            },
+            polylines: {
+              if (passedPoints.length >= 2)
+                Polyline(
+                  polylineId: const PolylineId('passed'),
+                  points: passedPoints,
+                  width: 4,
+                  color: scheme.outline.withValues(alpha: 0.7),
+                ),
+              if (upcomingPoints.length >= 2)
+                Polyline(
+                  polylineId: const PolylineId('upcoming'),
+                  points: upcomingPoints,
+                  width: 5,
+                  color: scheme.primary,
+                ),
+            },
+            circles: {
+              if (trainPosition != null && kIsWeb) ...[
+                Circle(
+                  circleId: const CircleId('train_halo'),
+                  center: trainPosition,
+                  radius: 2200,
+                  fillColor: Colors.white,
+                  strokeWidth: 0,
+                  zIndex: 2,
+                ),
+                Circle(
+                  circleId: const CircleId('train_position'),
+                  center: trainPosition,
+                  radius: 1500,
+                  fillColor: const Color(0xFF1A73E8),
+                  strokeWidth: 0,
+                  zIndex: 3,
+                ),
+              ],
+              for (var i = 0; i < mapped.length; i++)
+                Circle(
+                  circleId: CircleId('stop_$i'),
+                  center: mapped[i].$2,
+                  radius: (i == 0 || i == mapped.length - 1) ? 1100 : 550,
+                  fillColor: mapped[i].$1.left
+                      ? scheme.outline
+                      : scheme.primary,
+                  strokeColor: Colors.white,
+                  strokeWidth: (i == 0 || i == mapped.length - 1) ? 3 : 2,
+                ),
+            },
+            markers: {
+              // Hued markers are not supported on the web: a dot is drawn there.
+              if (trainPosition != null && !kIsWeb)
+                Marker(
+                  markerId: const MarkerId('train_position'),
+                  position: trainPosition,
+                  icon: BitmapDescriptor.defaultMarkerWithHue(
+                    BitmapDescriptor.hueAzure,
+                  ),
+                ),
+            },
+          ),
+        ),
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _ready ? 0 : 1,
+            duration: const Duration(milliseconds: 220),
+            child: ColoredBox(color: bgColor),
+          ),
+        ),
+      ],
+    );

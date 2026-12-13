@@ -7,45 +7,99 @@ import '../models/connection.dart';
 import '../utils/formatters.dart';
 import 'web_theme.dart';
 
+/// A stretch of the window with no train at all (typically the night),
+/// drawn as a short break instead of to scale.
+class TimelineGap {
+  const TimelineGap(this.from, this.to);
+  final DateTime from;
+  final DateTime to;
+}
+
 /// Time window shown by the [JourneyTimeline]: from the first departure to
-/// the last arrival (delays included), rounded out to whole hours.
+/// the last arrival (delays included), rounded out to whole hours. Whole
+/// hours without any journey (at least [minGap]) are collapsed into
+/// [gaps], so a list that runs through the night keeps readable bars.
 class TimelineWindow {
-  const TimelineWindow(this.start, this.end);
+  TimelineWindow(this.start, this.end, [this.gaps = const []]);
+
+  /// Shortest empty stretch worth collapsing.
+  static const minGap = Duration(hours: 2);
+
+  /// Width of a collapsed stretch, expressed in minutes of the scale.
+  static const gapMinutes = 48;
 
   factory TimelineWindow.of(List<Connection> connections) {
-    var first = connections.first.departure.time;
-    var last = connections.first.arrival.realTime;
-    for (final c in connections) {
-      if (c.departure.time.isBefore(first)) first = c.departure.time;
-      if (c.arrival.realTime.isAfter(last)) last = c.arrival.realTime;
+    const hour = 60 * 60 * 1000;
+    int floorH(DateTime t) => t.millisecondsSinceEpoch ~/ hour * hour;
+    int ceilH(DateTime t) =>
+        (t.millisecondsSinceEpoch + hour - 1) ~/ hour * hour;
+    DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+
+    // Busy intervals, merged.
+    final spans = [
+      for (final c in connections) (c.departure.time, c.arrival.realTime),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final merged = <(DateTime, DateTime)>[];
+    for (final s in spans) {
+      if (merged.isNotEmpty && !s.$1.isAfter(merged.last.$2)) {
+        if (s.$2.isAfter(merged.last.$2)) {
+          merged[merged.length - 1] = (merged.last.$1, s.$2);
+        }
+      } else {
+        merged.add(s);
+      }
     }
     // Whole hours: Belgium is a whole number of hours from UTC.
-    const hour = 60 * 60 * 1000;
-    final s = first.millisecondsSinceEpoch ~/ hour * hour;
-    final e = (last.millisecondsSinceEpoch + hour - 1) ~/ hour * hour;
-    return TimelineWindow(
-      DateTime.fromMillisecondsSinceEpoch(s, isUtc: true),
-      DateTime.fromMillisecondsSinceEpoch(math.max(e, s + hour), isUtc: true),
-    );
+    final s = floorH(merged.first.$1);
+    final e = math.max(ceilH(merged.last.$2), s + hour);
+    final gaps = <TimelineGap>[];
+    for (var i = 0; i + 1 < merged.length; i++) {
+      // Keep the hour after the last arrival and before the next departure.
+      final from = ceilH(merged[i].$2);
+      final to = floorH(merged[i + 1].$1);
+      if (to - from >= minGap.inMilliseconds) {
+        gaps.add(TimelineGap(at(from), at(to)));
+      }
+    }
+    return TimelineWindow(at(s), at(e), gaps);
   }
 
   final DateTime start;
   final DateTime end;
+  final List<TimelineGap> gaps;
 
   Duration get span => end.difference(start);
 
-  /// Position of [t] between 0 (start) and 1 (end).
-  double fraction(DateTime t) =>
-      (t.difference(start).inSeconds / span.inSeconds).clamp(0.0, 1.0);
+  /// Length of the scale in minutes, collapsed stretches counted short.
+  double get _scaleMinutes => _scaleAt(end);
 
-  /// Whole hours (and half hours when the window is short) for gridlines.
-  /// Assumes [start] is on a whole hour.
+  double _scaleAt(DateTime t) {
+    var minutes = t.difference(start).inSeconds / 60;
+    for (final g in gaps) {
+      if (!t.isAfter(g.from)) break;
+      final real = g.to.difference(g.from).inSeconds / 60;
+      if (t.isBefore(g.to)) {
+        // Inside a break: proportionally within its short width.
+        final into = t.difference(g.from).inSeconds / 60;
+        return minutes - into + into / real * gapMinutes;
+      }
+      minutes -= real - gapMinutes;
+    }
+    return minutes;
+  }
+
+  /// Position of [t] between 0 (start) and 1 (end).
+  double fraction(DateTime t) => (_scaleAt(t) / _scaleMinutes).clamp(0.0, 1.0);
+
+  /// Whole hours (and half hours when the window is short) for gridlines,
+  /// none inside a collapsed stretch. Assumes [start] is on a whole hour.
   List<DateTime> ticks() {
-    final step = span.inMinutes <= 180 ? 30 : 60;
+    final step = _scaleMinutes <= 180 ? 30 : 60;
     final out = <DateTime>[];
     var t = start;
     while (!t.isAfter(end)) {
-      out.add(t);
+      final hidden = gaps.any((g) => t.isAfter(g.from) && t.isBefore(g.to));
+      if (!hidden) out.add(t);
       t = t.add(Duration(minutes: step));
     }
     return out;
@@ -82,6 +136,15 @@ class JourneyTimeline extends StatelessWidget {
       builder: (context, constraints) {
         final trackWidth = constraints.maxWidth - labelWidth - 16;
         final ticks = window.ticks();
+        double xOf(DateTime t) => labelWidth + window.fraction(t) * trackWidth;
+        // Hour labels, skipping one that would touch its neighbour (both
+        // sides of a night break).
+        final labelled = <DateTime>[];
+        for (final t in ticks) {
+          if (labelled.isEmpty || xOf(t) - xOf(labelled.last) >= 46) {
+            labelled.add(t);
+          }
+        }
         final nowFraction =
             now != null &&
                 now!.isAfter(window.start) &&
@@ -96,9 +159,9 @@ class JourneyTimeline extends StatelessWidget {
               height: 28,
               child: Stack(
                 children: [
-                  for (final t in ticks)
+                  for (final t in labelled)
                     Positioned(
-                      left: labelWidth + window.fraction(t) * trackWidth - 20,
+                      left: xOf(t) - 20,
                       width: 40,
                       bottom: 6,
                       child: Text(
@@ -120,14 +183,15 @@ class JourneyTimeline extends StatelessWidget {
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _GridPainter(
-                      xs: [
-                        for (final t in ticks)
-                          labelWidth + window.fraction(t) * trackWidth,
+                      xs: [for (final t in ticks) xOf(t)],
+                      gaps: [
+                        for (final g in window.gaps) (xOf(g.from), xOf(g.to)),
                       ],
                       nowX: nowFraction == null
                           ? null
                           : labelWidth + nowFraction * trackWidth,
                       line: c.rail,
+                      hatch: c.rail.withValues(alpha: 0.55),
                       nowColor: c.delay,
                     ),
                   ),
@@ -157,18 +221,38 @@ class JourneyTimeline extends StatelessWidget {
 class _GridPainter extends CustomPainter {
   _GridPainter({
     required this.xs,
+    required this.gaps,
     required this.nowX,
     required this.line,
+    required this.hatch,
     required this.nowColor,
   });
 
   final List<double> xs;
+  final List<(double, double)> gaps;
   final double? nowX;
   final Color line;
+  final Color hatch;
   final Color nowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Collapsed stretches (no train): a hatched break.
+    final h = Paint()
+      ..color = hatch
+      ..strokeWidth = 1;
+    for (final (x0, x1) in gaps) {
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(x0, 0, x1, size.height));
+      for (var d = -size.height; d < x1 - x0; d += 8) {
+        canvas.drawLine(
+          Offset(x0 + d, size.height),
+          Offset(x0 + d + size.height, 0),
+          h,
+        );
+      }
+      canvas.restore();
+    }
     final p = Paint()
       ..color = line
       ..strokeWidth = 1;
@@ -185,7 +269,10 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridPainter old) =>
-      old.xs != xs || old.nowX != nowX || old.line != line;
+      old.xs.toString() != xs.toString() ||
+      old.gaps.toString() != gaps.toString() ||
+      old.nowX != nowX ||
+      old.line != line;
 }
 
 class _Row extends StatelessWidget {
@@ -354,60 +441,123 @@ class _Track extends StatelessWidget {
   final double width;
   final bool selected;
 
+  static const _labelStyle = TextStyle(
+    fontFamily: WebType.body,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+  );
+
+  static double _textWidth(String text) => (TextPainter(
+    text: TextSpan(text: text, style: _labelStyle),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout()).width;
+
   @override
   Widget build(BuildContext context) {
     final c = WebColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final legs = connection.legs;
     final canceled = connection.isCanceled;
     final children = <Widget>[];
+    double startOf(int i) => window.fraction(legs[i].from.time) * width;
     for (var i = 0; i < legs.length; i++) {
       final leg = legs[i];
-      final x0 = window.fraction(leg.from.time) * width;
+      final x0 = startOf(i);
       final x1 = window.fraction(leg.to.time) * width;
       final w = math.max(x1 - x0, 6.0);
+      final xd = leg.to.delay > 0 && !canceled
+          ? window.fraction(leg.to.realTime) * width
+          : x1;
       final fill = canceled
           ? c.delay.withValues(alpha: 0.25)
           : leg.walking
           ? c.rail
           : (selected ? c.signal : c.ink);
+      final full = leg.walking
+          ? ''
+          : (leg.vehicleInfo?.shortName ?? formatTrainName(leg.vehicle));
+      // "IC 1534" → "1534" when space is short.
+      final number = full.replaceFirst(RegExp(r'^[A-Za-z]+\s*'), '');
+      final room =
+          (i + 1 < legs.length ? startOf(i + 1) : width) - math.max(x1, xd);
+      // Every train keeps a visible name: inside the bar, else just after
+      // it, the full name first, then the number alone.
+      String name = '';
+      var inside = false;
+      var outside = false;
+      for (final candidate in {full, number}) {
+        if (candidate.isEmpty) continue;
+        final tw = _textWidth(candidate);
+        if (w >= tw + 10) {
+          name = candidate;
+          inside = true;
+          break;
+        }
+        if (room >= tw + 10) {
+          name = candidate;
+          outside = true;
+          break;
+        }
+      }
+      final insideColor = selected || canceled
+          ? WebPalette.ink
+          : (dark ? WebPalette.concourseDark : Colors.white);
+
       children.add(
         Positioned(
           left: x0,
           top: 22,
           width: w,
           height: 20,
-          child: Container(
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(3),
-              border: selected && !canceled
-                  ? Border.all(color: WebPalette.ink, width: 1.5)
+          child: Tooltip(
+            message: [
+              if (full.isNotEmpty) full,
+              '${formatClock(leg.from.time)} → ${formatClock(leg.to.time)}',
+            ].join(' · '),
+            child: Container(
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(3),
+                border: selected && !canceled
+                    ? Border.all(color: WebPalette.ink, width: 1.5)
+                    : null,
+              ),
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: inside
+                  ? Text(
+                      name,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.clip,
+                      style: _labelStyle.copyWith(color: insideColor),
+                    )
                   : null,
             ),
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: w > 62 && !leg.walking
-                ? Text(
-                    leg.vehicleInfo?.shortName ?? formatTrainName(leg.vehicle),
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: selected || canceled
-                          ? WebPalette.ink
-                          : (Theme.of(context).brightness == Brightness.dark
-                                ? WebPalette.concourseDark
-                                : Colors.white),
-                    ),
-                  )
-                : null,
           ),
         ),
       );
+      if (outside) {
+        children.add(
+          Positioned(
+            left: math.max(x1, xd) + 6,
+            top: 22,
+            height: 20,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                name,
+                maxLines: 1,
+                softWrap: false,
+                style: _labelStyle.copyWith(color: c.steel),
+              ),
+            ),
+          ),
+        );
+      }
       // Arrival delay: a red extension after the scheduled end.
-      if (leg.to.delay > 0 && !canceled) {
-        final xd = window.fraction(leg.to.realTime) * width;
+      if (xd > x1) {
         children.add(
           Positioned(
             left: x1,

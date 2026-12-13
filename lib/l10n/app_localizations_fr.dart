@@ -492,4 +492,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String stationPhotoAlreadyVoted(int votes) {
     return 'Vous avez déjà voté pour cette photo ($votes/3).';
   }
+
+  @override
+  String get webDate => 'Date';
+
+  @override
+  String get webTime => 'Heure';
+
+  @override
+  String get trafficAll => 'Tout';
+
+  @override
+  String get trafficRefresh => 'Actualiser';
+
+  @override
+  String get trafficReadMore => 'Lire la suite';
+
+  @override
+  String get webDatePrev => 'Jour précédent (-1 j)';
+
+  @override
+  String get webDateNext => 'Jour suivant (+1 j)';
+
+  @override
+  String get webTimePrev => '15 minutes plus tôt';
+
+  @override
+  String get webTimeNext => '15 minutes plus tard';
+
+  @override
+  String unitCarTitle(int index, int total) {
+    return 'Voiture $index/$total';
+  }
 }

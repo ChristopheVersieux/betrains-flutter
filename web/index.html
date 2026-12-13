@@ -26,10 +26,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="BeTrains">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png?v=2"/>
 
   <title>BeTrains</title>
   <style>
@@ -43,6 +43,9 @@
     }
     @keyframes boot-fade { from { opacity: .35; } to { opacity: 1; } }
   </style>
+  <!-- Google Maps JavaScript API (train route map). Browser key restricted to
+       betrains.web.app / betrains.firebaseapp.com and to "Maps JavaScript API". -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBuVkQ9pGo9hr2daeCIGBWKEVQBUn__-Ig"></script>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -50,6 +53,11 @@
     <span style="background:#1B2433"></span><span style="background:#FFD23F"></span><span style="background:#D62839"></span>
   </div>
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        for (var i = 0; i < regs.length; i++) { regs[i].unregister(); }
+      });
+    }
     window.addEventListener('flutter-first-frame', function () {
       var boot = document.getElementById('boot');
       if (boot) boot.remove();

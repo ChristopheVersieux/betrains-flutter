@@ -36,23 +36,27 @@ class JourneyDetail extends StatelessWidget {
     final items = <Widget>[];
     for (var i = 0; i < legs.length; i++) {
       final leg = legs[i];
-      if (i > 0) {
-        final via = conn.vias[i - 1];
-        final risky = via.isAtRisk;
+      if (i == 0) {
         items.add(
-          _TransferRow(
-            text: l10n.plannerTransferTime(formatDuration(via.realTimeBetween)),
-            risky: risky,
+          _StopRow(
+            stop: leg.from,
+            onTap: () => onOpenStation(leg.from),
+          ),
+        );
+      } else {
+        final via = conn.vias[i - 1];
+        items.add(
+          _TransferStationBlock(
+            arrival: legs[i - 1].to,
+            departure: leg.from,
+            transferText: l10n.plannerTransferTime(
+              formatDuration(via.realTimeBetween),
+            ),
+            risky: via.isAtRisk,
+            onTap: () => onOpenStation(legs[i - 1].to),
           ),
         );
       }
-      items.add(
-        _StopRow(
-          stop: leg.from,
-          onTap: () => onOpenStation(leg.from),
-          first: true,
-        ),
-      );
       items.add(
         _LegRow(
           leg: leg,
@@ -65,11 +69,12 @@ class JourneyDetail extends StatelessWidget {
               : () => onOpenTrain(leg),
         ),
       );
+    }
+    if (legs.isNotEmpty) {
       items.add(
         _StopRow(
-          stop: leg.to,
-          onTap: () => onOpenStation(leg.to),
-          first: false,
+          stop: legs.last.to,
+          onTap: () => onOpenStation(legs.last.to),
         ),
       );
     }
@@ -143,28 +148,40 @@ class JourneyDetail extends StatelessWidget {
 const _lineX = 64.0;
 
 class _StopRow extends StatelessWidget {
-  const _StopRow({
-    required this.stop,
-    required this.onTap,
-    required this.first,
-  });
+  const _StopRow({required this.stop, required this.onTap});
 
   final ConnectionStop stop;
   final VoidCallback onTap;
-  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WebColors.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: c.ink.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(6),
+        child: _StopRowContent(stop: stop),
+      ),
+    );
+  }
+}
+
+class _StopRowContent extends StatelessWidget {
+  const _StopRowContent({required this.stop});
+
+  final ConnectionStop stop;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = WebColors.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
             SizedBox(
               width: _lineX - 16,
               child: Column(
@@ -241,8 +258,7 @@ class _StopRow extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -265,107 +281,142 @@ class _LegRow extends StatelessWidget {
     final name = leg.walking
         ? walkLabel
         : (leg.vehicleInfo?.shortName ?? formatTrainName(leg.vehicle));
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: _lineX - 16,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                formatDuration(leg.duration),
-                style: TextStyle(color: c.steel, fontSize: 13),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 32,
-            child: Center(
-              child: Container(
-                width: 6,
-                color: leg.walking ? c.rail : WebPalette.signal,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        key: ValueKey('detailTrain_${leg.vehicle}'),
+        onTap: onTap,
+        hoverColor: c.ink.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(6),
+        child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: _lineX - 16,
               child: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  key: ValueKey('detailTrain_${leg.vehicle}'),
-                  onPressed: onTap,
-                  style: TextButton.styleFrom(
-                    foregroundColor: c.ink,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    alignment: Alignment.centerLeft,
-                  ),
-                  icon: Icon(
-                    leg.walking ? Icons.directions_walk : Icons.train,
-                    size: 18,
-                  ),
-                  label: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        if (towards != null)
-                          TextSpan(
-                            text: '   $towards',
-                            style: TextStyle(color: c.steel),
-                          ),
-                      ],
-                    ),
-                  ),
+                alignment: Alignment.centerRight,
+                child: Text(
+                  formatDuration(leg.duration),
+                  style: TextStyle(color: c.steel, fontSize: 13),
                 ),
               ),
             ),
-          ),
-        ],
+            SizedBox(
+              width: 32,
+              child: Center(
+                child: Container(
+                  width: 6,
+                  color: leg.walking ? c.rail : WebPalette.signal,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 8,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      leg.walking ? Icons.directions_walk : Icons.train,
+                      size: 18,
+                      color: c.ink,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: c.ink,
+                              ),
+                            ),
+                            if (towards != null)
+                              TextSpan(
+                                text: '   $towards',
+                                style: TextStyle(color: c.steel),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    );
+    ),
+  );
   }
 }
 
-class _TransferRow extends StatelessWidget {
-  const _TransferRow({required this.text, required this.risky});
+class _TransferStationBlock extends StatelessWidget {
+  const _TransferStationBlock({
+    required this.arrival,
+    required this.departure,
+    required this.transferText,
+    required this.risky,
+    required this.onTap,
+  });
 
-  final String text;
+  final ConnectionStop arrival;
+  final ConnectionStop departure;
+  final String transferText;
   final bool risky;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = WebColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          const SizedBox(width: _lineX - 16),
-          SizedBox(
-            width: 32,
-            child: Center(
-              child: Icon(Icons.more_vert, size: 18, color: c.steel),
-            ),
-          ),
-          Icon(
-            Icons.transfer_within_a_station,
-            size: 18,
-            color: risky ? c.delay : c.steel,
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: risky ? c.delay : c.steel,
-                fontWeight: risky ? FontWeight.w600 : FontWeight.w400,
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: c.ink.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _StopRowContent(stop: arrival),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  const SizedBox(width: _lineX - 16),
+                  SizedBox(
+                    width: 32,
+                    child: Center(
+                      child: Icon(Icons.more_vert, size: 18, color: c.steel),
+                    ),
+                  ),
+                  Icon(
+                    Icons.transfer_within_a_station,
+                    size: 18,
+                    color: risky ? c.delay : c.steel,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      transferText,
+                      style: TextStyle(
+                        color: risky ? c.delay : c.steel,
+                        fontWeight: risky ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            _StopRowContent(stop: departure),
+          ],
+        ),
       ),
     );
   }

@@ -422,6 +422,23 @@ class ChatScreenState extends State<ChatScreen> {
       );
     }
 
+    // Consecutive messages from the same speaker stay on the same side;
+    // whenever the speaker changes, the bubble alternates sides.
+    final alignRights = List<bool>.filled(list.length, false);
+    String? prevSpeaker;
+    var currentRight = false;
+    for (var i = 0; i < list.length; i++) {
+      final msg = list[list.length - 1 - i];
+      final speaker = _speakerKey(msg);
+      if (i == 0) {
+        currentRight = _isMyMessage(msg);
+      } else if (speaker != prevSpeaker) {
+        currentRight = !currentRight;
+      }
+      alignRights[i] = currentRight;
+      prevSpeaker = speaker;
+    }
+
     return ListView.separated(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -429,19 +446,24 @@ class ChatScreenState extends State<ChatScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
         final msg = list[list.length - 1 - i];
-        final isMe =
-            (_profile.email.isNotEmpty && msg.userId == _profile.email) ||
-            (_profile.nickname != 'Anonymous' &&
-                msg.userName == _profile.nickname);
+        final isMe = _isMyMessage(msg);
         return _MessageBubble(
           message: msg,
           isMe: isMe,
+          alignRight: alignRights[i],
           showRoomChip: _activeRoomId == null && msg.trainId.isNotEmpty,
           onTapRoom: () => _openMessageTarget(context, msg),
         );
       },
     );
   }
+
+  bool _isMyMessage(ChatMessage msg) =>
+      (_profile.email.isNotEmpty && msg.userId == _profile.email) ||
+      (_profile.nickname != 'Anonymous' && msg.userName == _profile.nickname);
+
+  static String _speakerKey(ChatMessage msg) =>
+      msg.userId.isNotEmpty ? msg.userId : msg.userName;
 
   void _openMessageTarget(BuildContext context, ChatMessage msg) {
     final clean = msg.cleanRoomId.trim();
@@ -508,12 +530,14 @@ class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
     required this.isMe,
+    required this.alignRight,
     required this.showRoomChip,
     required this.onTapRoom,
   });
 
   final ChatMessage message;
   final bool isMe;
+  final bool alignRight;
   final bool showRoomChip;
   final VoidCallback onTapRoom;
 
@@ -527,8 +551,8 @@ class _MessageBubble extends StatelessWidget {
     final radius = BorderRadius.only(
       topLeft: const Radius.circular(18),
       topRight: const Radius.circular(18),
-      bottomLeft: Radius.circular(isMe ? 18 : 4),
-      bottomRight: Radius.circular(isMe ? 4 : 18),
+      bottomLeft: Radius.circular(alignRight ? 18 : 4),
+      bottomRight: Radius.circular(alignRight ? 4 : 18),
     );
     final bubble = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 300),
@@ -633,16 +657,20 @@ class _MessageBubble extends StatelessWidget {
     );
 
     return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: alignRight ? Alignment.centerRight : Alignment.centerLeft,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!isMe) ...[
+          if (!isMe && !alignRight) ...[
             _Avatar(name: message.userName, photoUrl: message.picUrl),
             const SizedBox(width: 8),
           ],
           Flexible(child: bubble),
+          if (!isMe && alignRight) ...[
+            const SizedBox(width: 8),
+            _Avatar(name: message.userName, photoUrl: message.picUrl),
+          ],
         ],
       ),
     );

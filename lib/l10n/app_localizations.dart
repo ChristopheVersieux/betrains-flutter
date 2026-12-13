@@ -939,6 +939,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already voted for this photo ({votes}/3).'**
   String stationPhotoAlreadyVoted(int votes);
+
+  /// Web planner / traffic page
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get webDate;
+
+  /// Web planner / traffic page
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get webTime;
+
+  /// Web planner / traffic page
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get trafficAll;
+
+  /// Web traffic page
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get trafficRefresh;
+
+  /// Web traffic page
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get trafficReadMore;
+
+  /// No description provided for @webDatePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day (-1d)'**
+  String get webDatePrev;
+
+  /// No description provided for @webDateNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day (+1d)'**
+  String get webDateNext;
+
+  /// No description provided for @webTimePrev.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes earlier'**
+  String get webTimePrev;
+
+  /// No description provided for @webTimeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes later'**
+  String get webTimeNext;
+
+  /// No description provided for @unitCarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Car {index}/{total}'**
+  String unitCarTitle(int index, int total);
 }
 
 class _AppLocalizationsDelegate

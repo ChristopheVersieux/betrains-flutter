@@ -490,4 +490,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String stationPhotoAlreadyVoted(int votes) {
     return 'Je hebt al gestemd voor deze foto ($votes/3).';
   }
+
+  @override
+  String get webDate => 'Datum';
+
+  @override
+  String get webTime => 'Tijd';
+
+  @override
+  String get trafficAll => 'Alles';
+
+  @override
+  String get trafficRefresh => 'Vernieuwen';
+
+  @override
+  String get trafficReadMore => 'Meer lezen';
+
+  @override
+  String get webDatePrev => 'Vorige dag (-1 d)';
+
+  @override
+  String get webDateNext => 'Volgende dag (+1 d)';
+
+  @override
+  String get webTimePrev => '15 minuten vroeger';
+
+  @override
+  String get webTimeNext => '15 minuten later';
+
+  @override
+  String unitCarTitle(int index, int total) {
+    return 'Rijtuig $index/$total';
+  }
 }

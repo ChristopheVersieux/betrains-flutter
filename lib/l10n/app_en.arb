@@ -484,5 +484,31 @@
   "stationPhotoApprove": "Approve",
   "stationPhotoReject": "Report",
   "stationPhotoAlreadyVoted": "You already voted for this photo ({votes}/3).",
-  "@stationPhotoAlreadyVoted": { "placeholders": { "votes": { "type": "int" } } }
+  "@stationPhotoAlreadyVoted": { "placeholders": { "votes": { "type": "int" } } },
+  "webDate": "Date",
+  "@webDate": {
+    "description": "Web planner / traffic page"
+  },
+  "webTime": "Time",
+  "@webTime": {
+    "description": "Web planner / traffic page"
+  },
+  "trafficAll": "All",
+  "@trafficAll": {
+    "description": "Web planner / traffic page"
+  },
+  "trafficRefresh": "Refresh",
+  "@trafficRefresh": {
+    "description": "Web traffic page"
+  },
+  "trafficReadMore": "Read more",
+  "@trafficReadMore": {
+    "description": "Web traffic page"
+  },
+  "webDatePrev": "Previous day (-1d)",
+  "webDateNext": "Next day (+1d)",
+  "webTimePrev": "15 minutes earlier",
+  "webTimeNext": "15 minutes later",
+  "unitCarTitle": "Car {index}/{total}",
+  "@unitCarTitle": { "placeholders": { "index": { "type": "int" }, "total": { "type": "int" } } }
 }

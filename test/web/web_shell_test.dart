@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -78,6 +79,25 @@ Future<void> _wide(
 
 void main() {
   group('TimelineWindow', () {
+    test('collapses empty hours into a break', () {
+      final list = ConnectionsResponse.fromJson(fixtureJson('conn_vias.json'))
+          .connections;
+      final w = TimelineWindow.of(list);
+      for (final g in w.gaps) {
+        for (final c in list) {
+          // No journey runs inside a break.
+          expect(
+            c.departure.time.isAfter(g.from) && c.departure.time.isBefore(g.to),
+            isFalse,
+          );
+        }
+        expect(
+          w.ticks().any((t) => t.isAfter(g.from) && t.isBefore(g.to)),
+          isFalse,
+        );
+      }
+    });
+
     final list = ConnectionsResponse.fromJson(fixtureJson('conn_vias.json'))
         .connections;
 
@@ -158,7 +178,7 @@ void main() {
     },
   );
 
-  testWidgets('web planner: type a station, swap, later', (tester) async {
+  testWidgets('web planner: station popup, swap, later', (tester) async {
     await _wide(tester);
     final h = _Web();
     await tester.pumpWidget(h.app());
@@ -166,16 +186,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('webTo')));
     await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('webTo')),
-        matching: find.byType(TextField),
-      ),
+      find.byKey(const Key('webStationSearch')),
       'gent sint',
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gand-Saint-Pierre').last);
     await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
     expect(h.prefs.to.id, 'BE.NMBS.008892007');
 
     await tester.tap(find.byKey(const Key('webSwap')));
@@ -187,7 +206,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('webLater')));
     await tester.pumpAndSettle();
-    expect(h.requests.where((u) => u.path == '/v1/connections/'), hasLength(2));
+    // Choosing a station and swapping search right away.
+    expect(h.requests.where((u) => u.path == '/v1/connections/'), hasLength(4));
     expect(h.requests.last.queryParameters['from'], 'BE.NMBS.008892007');
   });
 
@@ -200,8 +220,66 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('webNav_${WebShell.traffic}')));
     await tester.pumpAndSettle();
+    // Traffic issues: cards in a grid, filterable.
     expect(find.text('Bruxelles-Midi - Nivelles'), findsOneWidget);
-    final box = tester.getSize(find.text('Perturbations').first);
-    expect(box.width, lessThan(820));
+    await tester.tap(find.byKey(const Key('webTrafficWorks')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('webTrafficAll')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bruxelles-Midi - Nivelles'), findsOneWidget);
+  });
+
+  testWidgets('web planner: departure/arrival and time search at once', (
+    tester,
+  ) async {
+    await _wide(tester);
+    final h = _Web();
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('webMode_arrival')));
+    await tester.pumpAndSettle();
+    expect(h.requests.last.queryParameters['timeSel'], 'arrive');
+    expect(find.byKey(const Key('webDate')), findsOneWidget);
+    expect(find.byKey(const Key('webTime')), findsOneWidget);
+
+    // Date and time steppers (+1 day / -1 day, +15 min / -15 min).
+    final initialDate = h.requests.last.queryParameters['date']!;
+    final initialTime = h.requests.last.queryParameters['time']!;
+
+    await tester.tap(find.byKey(const Key('webDateNext')));
+    await tester.pumpAndSettle();
+    final nextDate = h.requests.last.queryParameters['date']!;
+    expect(nextDate, isNot(initialDate));
+
+    await tester.tap(find.byKey(const Key('webDatePrev')));
+    await tester.pumpAndSettle();
+    expect(h.requests.last.queryParameters['date'], initialDate);
+
+    await tester.tap(find.byKey(const Key('webTimeNext')));
+    await tester.pumpAndSettle();
+    final nextTime = h.requests.last.queryParameters['time']!;
+    expect(nextTime, isNot(initialTime));
+
+    await tester.tap(find.byKey(const Key('webTimePrev')));
+    await tester.pumpAndSettle();
+    expect(h.requests.last.queryParameters['time'], initialTime);
+  });
+
+  testWidgets('web top bar language pill switches and persists locale', (
+    tester,
+  ) async {
+    await _wide(tester);
+    final h = _Web();
+    await tester.pumpWidget(h.app());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('webLang_fr')), findsOneWidget);
+    expect(find.byKey(const Key('webLang_en')), findsOneWidget);
+    expect(find.byKey(const Key('webLang_nl')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('webLang_nl')));
+    await tester.pumpAndSettle();
+    expect(find.text('Zoek'), findsOneWidget);
+    expect(await SharedPreferencesAsync().getString('app_locale'), 'nl');
   });
 }

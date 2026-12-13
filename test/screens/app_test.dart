@@ -170,7 +170,7 @@ void main() {
     );
     expect(find.text('Liers'), findsOneWidget);
     expect(find.text('Composition (6 voitures)'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(SegmentedButton<int>), findsOneWidget);
     expect(find.text('Messages'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
 

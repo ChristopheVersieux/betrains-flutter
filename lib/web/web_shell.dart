@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app.dart';
 import '../l10n/app_localizations.dart';
 import '../models/favorite_item.dart';
 import '../screens/about/about_screen.dart';
@@ -7,11 +8,11 @@ import '../screens/chat/chat_screen.dart';
 import '../screens/closest/closest_stations_screen.dart';
 import '../screens/planner/planner_controller.dart';
 import '../screens/starred/starred_screen.dart';
-import '../screens/traffic/traffic_screen.dart';
 import '../services/app_services.dart';
 import 'nested_frame.dart';
 import 'web_planner_page.dart';
 import 'web_theme.dart';
+import 'web_traffic_page.dart';
 
 /// Browser layout for wide windows: a slim top bar with the sections, the
 /// planner across the whole width, the other sections (the same screens as
@@ -84,10 +85,7 @@ class _WebShellState extends State<WebShell> {
         controller: _planner!,
         clock: widget.clock,
       ),
-      WebShell.traffic => const NestedFrame(
-        maxWidth: 820,
-        child: TrafficScreen(),
-      ),
+      WebShell.traffic => const WebTrafficPage(),
       WebShell.favorites => NestedFrame(
         maxWidth: 820,
         child: StarredScreen(onOpenRoute: _openRoute),
@@ -162,6 +160,8 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 16),
+          const _LanguagePill(),
         ],
       ),
     );
@@ -247,4 +247,174 @@ class _NavItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class _LanguagePill extends StatelessWidget {
+  const _LanguagePill();
+
+  static const _langs = [
+    ('fr', 'Français'),
+    ('en', 'English'),
+    ('nl', 'Nederlands'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = WebColors.of(context);
+    final active = Localizations.localeOf(context).languageCode;
+    final setLocale = LocaleScope.maybeOf(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: c.concourse,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: c.rail),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (code, name) in _langs)
+            Tooltip(
+              message: name,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  key: Key('webLang_$code'),
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: active == code || setLocale == null
+                      ? null
+                      : () => setLocale(Locale(code)),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active == code ? c.ink : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _MiniFlag(code: code),
+                        const SizedBox(width: 5),
+                        Text(
+                          code.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: active == code
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            color: active == code
+                                ? (dark
+                                      ? WebPalette.concourseDark
+                                      : Colors.white)
+                                : c.steel,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniFlag extends StatelessWidget {
+  const _MiniFlag({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(2),
+      child: CustomPaint(
+        size: const Size(16, 11),
+        painter: _FlagPainter(code),
+      ),
+    );
+  }
+}
+
+class _FlagPainter extends CustomPainter {
+  const _FlagPainter(this.code);
+
+  final String code;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    switch (code) {
+      case 'fr':
+        canvas.drawRect(
+          Rect.fromLTWH(0, 0, w / 3, h),
+          Paint()..color = const Color(0xFF0055A4),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(w / 3, 0, w / 3, h),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(2 * w / 3, 0, w / 3, h),
+          Paint()..color = const Color(0xFFEF4135),
+        );
+      case 'nl':
+        canvas.drawRect(
+          Rect.fromLTWH(0, 0, w, h / 3),
+          Paint()..color = const Color(0xFFAE1C28),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(0, h / 3, w, h / 3),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(0, 2 * h / 3, w, h / 3),
+          Paint()..color = const Color(0xFF21468B),
+        );
+      default:
+        // UK flag for English.
+        canvas.drawRect(
+          Rect.fromLTWH(0, 0, w, h),
+          Paint()..color = const Color(0xFF012169),
+        );
+        final whiteDiag = Paint()
+          ..color = Colors.white
+          ..strokeWidth = 2.2;
+        final redDiag = Paint()
+          ..color = const Color(0xFFC8102E)
+          ..strokeWidth = 1.0;
+        canvas.drawLine(Offset.zero, Offset(w, h), whiteDiag);
+        canvas.drawLine(Offset(w, 0), Offset(0, h), whiteDiag);
+        canvas.drawLine(Offset.zero, Offset(w, h), redDiag);
+        canvas.drawLine(Offset(w, 0), Offset(0, h), redDiag);
+        canvas.drawRect(
+          Rect.fromLTWH(0, h * 0.36, w, h * 0.28),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(w * 0.4, 0, w * 0.2, h),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(0, h * 0.42, w, h * 0.16),
+          Paint()..color = const Color(0xFFC8102E),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(w * 0.44, 0, w * 0.12, h),
+          Paint()..color = const Color(0xFFC8102E),
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FlagPainter old) => old.code != code;
 }
