@@ -139,7 +139,15 @@ class JourneyDetail extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        ...items,
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0)
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: c.rail.withValues(alpha: 0.45),
+            ),
+          items[i],
+        ],
       ],
     );
   }
